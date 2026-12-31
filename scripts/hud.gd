@@ -30,6 +30,8 @@ func _draw() -> void:
 	var left := ceili(game.time_left)
 	var urgent := left <= 10 and fmod(game.time_left, 1.0) > 0.75
 	Text.draw(self, str(left), Vector2(320, 10), 4 if urgent else 3, MUSTARD if left <= 10 else CREAM, 0.5)
+	if game.get_node("Searchlight").show_hint():
+		Text.draw(self, "HIDE IN AN ALLEY", Vector2(320, 343), 2, CREAM, 0.5)
 	Text.draw(self, "SAVED %d" % game.saved(), Vector2(12, 12), 2, CREAM)
 	Text.draw(self, "LOST %d" % game.lost(), Vector2(628, 12), 2, CREAM, 1.0)
 

@@ -1,6 +1,6 @@
 extends Node2D
-## Decides who is thrown, when, and where they will land. The people it throws
-## are its children. Stands in for the machine until that is built.
+## Decides who the machine takes, when, and where they will land. The people it
+## throws are its children.
 
 signal person_saved
 signal person_lost(x: float)
@@ -13,11 +13,15 @@ var clock := 0.0
 var next_warning := T.FIRST_THROW
 var last_landing_time := 0.0
 var last_landing_x := T.SCREEN_W / 2.0
-var warnings: Array[Dictionary] = []   # windows about to have someone pulled out
+var warnings: Array[Dictionary] = []   # people the machine is reaching for or holding
 var thrown := 0
 var saved := 0
 var lost := 0
 var cart: Node2D
+var searchlight: Node2D
+var machine: Node2D
+var last_window := Vector2(T.SCREEN_W / 2.0, 200)
+var broken := {}                       # windows that have been emptied, by position
 
 
 func _ready() -> void:
@@ -41,33 +45,87 @@ func _physics_process(delta: float) -> void:
 		if clock >= warning.time:
 			warnings.erase(warning)
 			_throw(warning)
-	queue_redraw()
+
+
+## Someone is swung out of the window, towards the middle of the street, then let go.
+static func release_point(window: Vector2) -> Vector2:
+	var side := 1.0 if window.x < T.SCREEN_W / 2.0 else -1.0
+	return window + T.RELEASE_OFFSET * Vector2(side, 1.0)
+
+
+## A random window near enough for the machine to get to in time.
+func _pick_window(from_list: Array, near_x: float) -> Vector2:
+	var near := from_list.filter(func(w: Vector2) -> bool: return absf(w.x - near_x) <= T.WINDOW_RANGE and w != last_window)
+	return near[rng.randi_range(0, near.size() - 1)]
+
+
+func _add_warning(time: float, window: Vector2, peak: float, x: float) -> void:
+	warnings.append({
+		time = time, window = window, from = release_point(window), peak = peak, x = x,
+		look = rng.randi_range(0, Victim.LOOKS.size() - 1),
+	})
 
 
 func _plan_throw() -> void:
-	var spots := windows()
-	var from := spots[rng.randi_range(0, spots.size() - 1)]
-	var peak := rng.randf_range(T.PEAK_HIGHEST, minf(T.PEAK_LOWEST, from.y - 20.0))
+	var window := _pick_window(windows(), last_window.x)
+	var from := release_point(window)
+	var peak := rng.randf_range(T.PEAK_HIGHEST, minf(T.PEAK_LOWEST, from.y - 14.0))
 	var air := Victim.time_in_air(from.y, peak)
 	# High throws leave earlier, so landings stay evenly spaced.
 	var landing := maxf(last_landing_time + T.LANDING_GAP, clock + T.THROW_WARNING + air)
+	# Nobody lands during a quiet sweep, while you are busy hiding.
+	var after_hiding := false
+	for sweep in searchlight.sweeps:
+		if sweep.quiet and landing > sweep.start - 0.2 and landing < sweep.end + 1.6:
+			landing = sweep.end + 1.6
+			after_hiding = true
+			# The machine ends the sweep at the far side, so take someone from there.
+			# Same row of windows, so the time in the air does not change.
+			var row := windows().filter(func(w: Vector2) -> bool: return w.y == window.y)
+			window = _pick_window(row, T.BODY_MAX_X if sweep.from_left else T.BODY_MIN_X)
 	if landing > T.LAST_LANDING:
 		next_warning = INF
 		return
 	# You can only react once they are in the air, so a quick throw must land closer.
 	var time_to_move := minf(landing - last_landing_time, air)
 	var reach := maxf(0.0, time_to_move - T.REACH_SLACK) * T.CART_MAX_SPEED * T.REACH_SHARE
+	if after_hiding:
+		# You could be in either alley, so land somewhere reachable from both.
+		last_landing_x = T.SCREEN_W / 2.0
+		var alley_offset: float = (T.ALLEYS[1].x + T.ALLEYS[1].y) / 2.0 - last_landing_x
+		reach = maxf(0.0, (air - T.REACH_SLACK) * T.CART_MAX_SPEED * T.REACH_SHARE - alley_offset)
 	var x := rng.randf_range(maxf(T.LAND_MIN, last_landing_x - reach), minf(T.LAND_MAX, last_landing_x + reach))
-	warnings.append({time = landing - air, from = from, peak = peak, x = x})
+	last_window = window
+	_add_warning(landing - air, window, peak, x)
 	last_landing_time = landing
 	last_landing_x = x
-	next_warning = maxf(clock + 0.05, landing + T.LANDING_GAP - 4.2)
+	next_warning = maxf(clock + 0.05, landing + T.LANDING_GAP - 4.8)
+
+
+## Attacking you holds the machine up, so people it has not reached for yet wait.
+func hold_up() -> void:
+	if not searchlight.sweeps[searchlight.current].quiet:
+		return
+	for warning in warnings:
+		if warning.time - clock > T.THROW_WARNING:
+			warning.time += searchlight.held
+			last_landing_time += searchlight.held
+			next_warning += searchlight.held
+
+
+## The machine has seen you: it flings someone out of reach while you are down.
+func punish() -> void:
+	var spots := windows().filter(func(w: Vector2) -> bool: return w.y < T.GROUND_Y - 2.0 * T.STOREY)
+	var window := _pick_window(spots, machine.position.x)
+	var side := -1.0 if cart.position.x > T.SCREEN_W / 2.0 else 1.0
+	var x := clampf(cart.position.x + side * rng.randf_range(150.0, 230.0), T.LAND_MIN, T.LAND_MAX)
+	_add_warning(clock + 0.12, window, T.PEAK_LOWEST, x)
 
 
 func _throw(plan: Dictionary) -> void:
 	var victim := Victim.new()
 	victim.cart = cart
-	victim.look = rng.randi_range(0, Victim.LOOKS.size() - 1)
+	victim.look = plan.look
 	victim.spin = rng.randf_range(1.2, 3.2) * (1.0 if rng.randf() < 0.5 else -1.0)
 	victim.launch(plan.from, plan.peak, plan.x)
 	victim.saved.connect(func() -> void:
@@ -78,9 +136,6 @@ func _throw(plan: Dictionary) -> void:
 		person_lost.emit(x))
 	add_child(victim)
 	thrown += 1
-
-
-func _draw() -> void:
-	for warning in warnings:
-		if warning.time - clock <= T.THROW_WARNING and int(clock * 12.0) % 2 == 0:
-			draw_rect(Rect2(warning.from - T.WINDOW_SIZE / 2.0, T.WINDOW_SIZE), Color("fff3c4"))
+	if plan.has("window"):
+		broken[plan.window] = true
+		machine.let_go(plan)

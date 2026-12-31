@@ -9,16 +9,18 @@ One at a time, in order. Each ends with something to play or look at. If time ru
 - [x] Player (the hotdog vendor) and cart redrawn at the new scale, animated (moved up from section 3)
 - [x] People are thrown up and fall, with landing shadows, catches and splats
 - [x] 60-second timer, saved and lost score, restart
-- [ ] Searchlight, alleys to hide in, and knockdown
-- [ ] Tune the pacing over the 60 seconds
+- [x] Searchlight, alleys to hide in, and knockdown
 
 **Checkpoint: is it fun as boxes?** If not, fix that before making any art.
 
 ## 2. The machine
 
-- [ ] Jointed body and three legs with the hitching walk, body past the top of the screen
-- [ ] Crouches to window height, grabs and throws
-- [ ] Detailed machine art (expect a couple of feedback rounds)
+- [x] Jointed body and three legs with the hitching walk
+- [x] Crouches to window height, grabs and throws
+- [ ] Creature redesign: living shell and joints, walks upright, crouches to work
+- [ ] Hotdogs and mustard spill when the cart is hit
+- [x] Light shines from its eye, leg strike replaces the light's knockdown
+- [ ] Tune the pacing over the 60 seconds (moved from section 1, so it covers the real machine)
 
 ## 3. The world
 

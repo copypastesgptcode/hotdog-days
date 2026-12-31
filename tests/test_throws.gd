@@ -26,13 +26,14 @@ func steer(cart: Node2D, target: float) -> void:
 func one_throw(offset: float) -> Array:
 	var main: Node = load("res://main.tscn").instantiate()
 	root.add_child(main)
+	main.get_node("Searchlight").sweeps.clear()
 	await physics_frame
 	var thrower: Node2D = main.get_node("Thrower")
 	thrower.next_warning = INF
 	main.get_node("Cart").position.x = 300.0 + offset
 	var impact := [0.0]
 	thrower.person_lost.connect(func(x: float) -> void: impact[0] = x)
-	thrower._throw({from = Vector2(120, 200), peak = 40.0, x = 300.0})
+	thrower._throw({from = Vector2(120, 200), peak = 40.0, x = 300.0, look = 0})
 	for i in 300:
 		await physics_frame
 	var result := [thrower.saved, thrower.lost, main.get_node("Street").splats, main.get_node("Street").stains, impact[0]]
@@ -56,6 +57,7 @@ func _initialize() -> void:
 	for game_seed in 12:
 		var main: Node = load("res://main.tscn").instantiate()
 		root.add_child(main)
+		main.get_node("Searchlight").sweeps.clear()
 		await physics_frame
 		var thrower: Node2D = main.get_node("Thrower")
 		var cart: Node2D = main.get_node("Cart")

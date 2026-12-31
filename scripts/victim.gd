@@ -53,7 +53,7 @@ func _physics_process(delta: float) -> void:
 				if position.y > awning_y + T.CATCH_DEPTH:
 					state = State.MISSED
 					velocity.x = 0.0   # drop straight down onto the shadow
-				elif absf(position.x - cart.position.x) <= T.AWNING_HALF_W + T.CATCH_MARGIN:
+				elif cart.can_catch() and absf(position.x - cart.position.x) <= T.AWNING_HALF_W + T.CATCH_MARGIN:
 					_bounce()
 			if position.y >= T.GROUND_Y - 8.0:
 				lost.emit(position.x)

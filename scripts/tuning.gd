@@ -24,11 +24,11 @@ const WINDOW_SIZE := Vector2(24, 38)
 
 # Throws
 const FIRST_THROW := 1.0
-const THROW_WARNING := 0.9     # window flashes before someone comes out
+const THROW_WARNING := 0.9     # the machine reaches for the window this long before the throw
 const LANDING_GAP := 2.4       # time between one landing and the next
 const THROW_GRAVITY := 180.0
 const PEAK_HIGHEST := 15.0     # top of the arc, measured from the top of the screen
-const PEAK_LOWEST := 100.0
+const PEAK_LOWEST := 70.0
 const LAND_MIN := 50.0
 const LAND_MAX := 590.0
 const REACH_SLACK := 0.55      # seconds of leeway when choosing a reachable landing spot
@@ -46,3 +46,43 @@ const ESCAPE_SPEED := 150.0
 const ROUND_TIME := 60.0
 const LAST_LANDING := 59.3     # nobody is thrown who would land after this
 const RESULT_DELAY := 1.2      # pause between time running out and the score
+
+# Searchlight. Quiet sweeps have nobody landing during them; later ones overlap throws.
+const SWEEPS := [
+	{start = 9.0, quiet = true},
+	{start = 22.0, quiet = true},
+	{start = 34.0, quiet = false},
+	{start = 45.0, quiet = false},
+]
+const SWEEP_WARNING := 1.6     # light flickers at the edge before moving
+const SWEEP_CELL := 0.5        # it moves in jerks this far apart...
+const SWEEP_JERK := 0.35       # ...each taking this long
+const SWEEP_STEP_MIN := 50.0
+const SWEEP_STEP_MAX := 95.0
+const BEAM_HALF_W := 42.0
+const SEEN_HALF_W := 20.0      # how much of the cart's middle has to be lit
+const STARE_AFTER := 0.3       # light lingers after the strike lands
+const DOWN_TIME := 2.0
+const ALLEYS := [Vector2(150, 245), Vector2(395, 490)]
+const HIDE_HALF_W := 27.0      # how close to the middle of an alley counts as hidden
+
+# The machine. Heights are of its body, measured from the top of the screen.
+const BODY_STAND := 52.0
+const BODY_CROUCH_HIGH := 84.0     # taking someone from the top row of windows
+const BODY_CROUCH_LOW := 134.0     # and from the row below
+const BODY_MIN_X := 110.0
+const BODY_MAX_X := 530.0
+const WALK_SPEED := 230.0          # top speed inside a burst; it stops and starts
+const CHARGE_SPEED := 360.0        # coming for you
+const STANCE := 94.0               # how far out the feet stand
+const STEP_TIME := 0.24
+const STEP_TRIGGER := 40.0
+const GRAB_AT := 0.35              # holds someone this long before letting go
+const WINDOW_RANGE := 175.0        # furthest it moves between one window and the next
+const RELEASE_OFFSET := Vector2(34, -34)
+
+# Leg strike, timed from the moment you are seen
+const STRIKE_LOCK := 0.55          # stops following you
+const STRIKE_FALL := 0.82          # leg starts down
+const STRIKE_LAND := 0.95
+const STRIKE_HALF_W := 46.0

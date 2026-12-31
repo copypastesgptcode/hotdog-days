@@ -3,6 +3,7 @@ extends Node2D
 
 const T := preload("res://scripts/tuning.gd")
 const Victim := preload("res://scripts/victim.gd")
+const GRIT := [Color("a38b7c"), Color("85706a"), Color("453539")]
 const REDS := [Color("a30f1c"), Color("d01a28"), Color("7a0a16")]
 
 var stains: Array[Dictionary] = []   # rect, color
@@ -23,6 +24,17 @@ func splat(x: float) -> void:
 			pos = Vector2(x, T.GROUND_Y - 4.0), vel = Vector2(randfn(0.0, 75.0), randf_range(-190, -40)),
 			floor = T.GROUND_Y + randf_range(1, 15), size = randi_range(1, 3), color = REDS.pick_random(),
 		})
+
+
+## Grit thrown up where a leg comes down.
+func dust(x: float) -> void:
+	for i in 30:
+		drops.append({
+			pos = Vector2(x + randf_range(-10, 10), T.GROUND_Y), vel = Vector2(randfn(0.0, 95.0), randf_range(-170, -30)),
+			floor = T.GROUND_Y + randf_range(1, 15), size = randi_range(1, 3), color = GRIT.pick_random(),
+		})
+	stains.append({rect = Rect2(x - 5, T.GROUND_Y + 3, 10, 3), color = GRIT[2]})
+	stains.append({rect = Rect2(x - 9, T.GROUND_Y + 4, 18, 1), color = GRIT[2]})
 
 
 func _stain(rect: Rect2) -> void:

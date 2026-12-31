@@ -20,8 +20,8 @@ Avoid the searchlight → the machine grabs someone → run and catch, or splat 
 - **The cart:** you are the hotdog vendor. You push your cart, and its awning is the catcher. It has some weight: a moment to get rolling, a short roll to stop.
 - **Catch:** they bounce off the awning, land on their feet and run to safety. Saved +1.
 - **Miss:** a thud and a red splat that stays for the whole round. Lost +1.
-- **Searchlight:** the machine's call warns that it is coming. Wheeling the cart into an alley hides you.
-- **Spotted:** knocked down for about 2 seconds. You never die.
+- **Searchlight:** it shines from the machine's eye, so it moves with the machine. It only finds you. Wheeling the cart into an alley hides you.
+- **Spotted:** the machine rears up a leg and stabs where you are standing. Move fast and you can dodge it. If it hits, you are knocked down for about 2 seconds, the awning collapses, and it flings someone you can't reach. You never die.
 - **Fairness:** early on, every person can be saved. Near the end, not everyone can.
 - **Round:** 60 seconds, then the ending, the saved and lost score, and restart. Restarting skips the opening.
 
@@ -36,7 +36,7 @@ The machine stops and sounds its call. Others answer from far away. More machine
 ## Look
 
 - Pixel art on a 640 x 360 canvas, scaled up with sharp pixels.
-- True to scale: a 6-foot person is 48 pixels tall, a 40-foot machine about 320. Standing, its body rises past the top of the screen and you mostly see legs. The machine is the most detailed thing in the game.
+- True to scale: a 6-foot person is 48 pixels tall, a 40-foot machine about 320. Standing, its body is a little above the rooftops. The machine is the most detailed thing in the game.
 - Sickly dusk: orange and brown sky, dark buildings and street.
 - The machine: dark weathered plating, orange light on its edges, erratic hitching walk. Our own design, not a copy of an existing one.
 - **Green is only for the searchlight and the eye. Red is only for blood.**

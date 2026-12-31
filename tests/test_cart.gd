@@ -27,6 +27,7 @@ func key(code: Key, down: bool) -> void:
 func _initialize() -> void:
 	var main: Node = load("res://main.tscn").instantiate()
 	root.add_child(main)
+	main.get_node("Searchlight").sweeps.clear()
 	await frames(5)
 	var cart: Node2D = main.get_node("Cart")
 	var start := cart.position.x
