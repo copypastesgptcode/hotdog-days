@@ -41,3 +41,8 @@ const BOUNCE_UP := 150.0
 const BOUNCE_SIDE := 75.0
 const BOUNCE_GRAVITY := 420.0
 const ESCAPE_SPEED := 150.0
+
+# Round
+const ROUND_TIME := 60.0
+const LAST_LANDING := 59.3     # nobody is thrown who would land after this
+const RESULT_DELAY := 1.2      # pause between time running out and the score

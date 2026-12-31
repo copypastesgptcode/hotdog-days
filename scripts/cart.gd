@@ -12,6 +12,7 @@ const IDLE := 8    # 4 frames
 const BRAKE := 12  # 1 frame
 const RUN := 13    # 8 frames, hands free
 
+var can_push := true
 var velocity := 0.0
 var facing := 1.0
 var pusher_x := -T.PUSHER_OFFSET
@@ -28,7 +29,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	clock += delta
 	dip = move_toward(dip, 0.0, 30.0 * delta)
-	var push := Input.get_axis("push_left", "push_right")
+	var push := push_input()
 	if push == 0.0:
 		velocity = move_toward(velocity, 0.0, T.CART_BRAKE * delta)
 	else:
@@ -50,6 +51,10 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+func push_input() -> float:
+	return Input.get_axis("push_left", "push_right") if can_push else 0.0
+
+
 func awning_hit() -> void:
 	dip = 6.0
 
@@ -64,7 +69,7 @@ func person_frame() -> int:
 		return RUN + stride
 	if absf(velocity) < 6.0:
 		return IDLE + int(clock * 3.0) % 4
-	if Input.get_axis("push_left", "push_right") == 0.0:
+	if push_input() == 0.0:
 		return BRAKE
 	return PUSH + stride
 

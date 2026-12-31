@@ -8,7 +8,7 @@ One at a time, in order. Each ends with something to play or look at. If time ru
 - [x] Player pushes the cart left and right on a one-screen street, with some weight to it
 - [x] Player (the hotdog vendor) and cart redrawn at the new scale, animated (moved up from section 3)
 - [x] People are thrown up and fall, with landing shadows, catches and splats
-- [ ] 60-second timer, saved and lost score, restart
+- [x] 60-second timer, saved and lost score, restart
 - [ ] Searchlight, alleys to hide in, and knockdown
 - [ ] Tune the pacing over the 60 seconds
 

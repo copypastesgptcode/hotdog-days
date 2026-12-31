@@ -65,7 +65,7 @@ func _initialize() -> void:
 		thrower.child_entered_tree.connect(func(v: Node) -> void:
 			if OS.get_cmdline_user_args().has("log"):
 				print("  throw: seed %d, %.1f s, to %.0f in %.2f s, cart at %.0f moving %.0f" % [game_seed + 1, thrower.clock, v.land_x, v.flight_time, cart.position.x, cart.velocity]))
-		for i in 60 * 60:
+		for i in 60 * 61:
 			var next: Node2D = null
 			for child in thrower.get_children():
 				if child.state == Victim.State.FLYING and (next == null or child.time_left < next.time_left):

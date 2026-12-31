@@ -2,10 +2,14 @@ extends Node2D
 
 const T := preload("res://scripts/tuning.gd")
 
+var time_left := T.ROUND_TIME
+var over_for := 0.0    # seconds since time ran out
+
 
 func _enter_tree() -> void:
 	_bind("push_left", [KEY_A, KEY_LEFT])
 	_bind("push_right", [KEY_D, KEY_RIGHT])
+	_bind("restart", [KEY_R])
 
 
 func _bind(action: String, keys: Array) -> void:
@@ -22,6 +26,34 @@ func _ready() -> void:
 	$Thrower.cart = $Cart
 	$Street.thrower = $Thrower
 	$Thrower.person_lost.connect($Street.splat)
+	$HUD.game = self
+	$HUD.restart_pressed.connect(restart)
+
+
+func _physics_process(delta: float) -> void:
+	if time_left > 0.0:
+		time_left = maxf(0.0, time_left - delta)
+		$Cart.can_push = time_left > 0.0
+	else:
+		over_for += delta
+		$HUD.show_result = over_for >= T.RESULT_DELAY
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_action_pressed("restart"):
+		restart()
+
+
+func restart() -> void:
+	get_tree().reload_current_scene.call_deferred()
+
+
+func saved() -> int:
+	return $Thrower.saved
+
+
+func lost() -> int:
+	return $Thrower.lost
 
 
 ## Placeholder scenery until the real street is drawn.

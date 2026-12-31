@@ -51,6 +51,9 @@ func _plan_throw() -> void:
 	var air := Victim.time_in_air(from.y, peak)
 	# High throws leave earlier, so landings stay evenly spaced.
 	var landing := maxf(last_landing_time + T.LANDING_GAP, clock + T.THROW_WARNING + air)
+	if landing > T.LAST_LANDING:
+		next_warning = INF
+		return
 	# You can only react once they are in the air, so a quick throw must land closer.
 	var time_to_move := minf(landing - last_landing_time, air)
 	var reach := maxf(0.0, time_to_move - T.REACH_SLACK) * T.CART_MAX_SPEED * T.REACH_SHARE
