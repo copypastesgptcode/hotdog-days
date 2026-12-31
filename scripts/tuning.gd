@@ -8,13 +8,13 @@ const GROUND_Y := 334.0
 # Cart
 const CART_MAX_SPEED := 182.0
 const CART_ACCEL := 320.0      # getting rolling
-const CART_BRAKE := 430.0      # rolling to a stop with no key held
-const CART_TURN := 620.0       # pushing against the current roll
+const CART_BRAKE := 360.0      # rolling to a stop with no key held
+const CART_TURN := 400.0       # pushing against the current roll
 const CART_EDGE := 64.0        # closest the cart's middle gets to the screen edge
 const AWNING_HALF_W := 36.0
 const AWNING_HEIGHT := 70.0    # above the ground
 const PUSHER_OFFSET := 48.0    # how far behind the cart the player stands
-const PUSHER_SWAP_SPEED := 420.0
+const PUSHER_SWAP_SPEED := 210.0   # running round to the other side
 const RUN_CYCLE_PX := 76.0      # distance covered by one full run cycle
 
 # Buildings: three of them, with alleys between. Storeys are 80 pixels (10 feet).

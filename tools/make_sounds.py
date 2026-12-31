@@ -1,12 +1,14 @@
 """Makes every sound in the game from scratch. Run: python tools/make_sounds.py"""
 import os
+import sys
 import wave
+import zlib
 
 import numpy as np
 
 SR = 44100
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sounds")
-rng = np.random.default_rng(3)
+rng = np.random.default_rng(3)      # reset for each sound at the bottom
 
 
 def t(sec):
@@ -90,13 +92,22 @@ def save(name, x, peak):
 
 # --- The machine's voice -------------------------------------------------
 
+def mouth(f, sec, shape, rasp=0.35):
+    """The one throat behind every noise it makes: soft, round and hollow.
+    f is the pitch over time; shape is how far the mouth is open, 0 to 1."""
+    src = tone(f, [1 / n ** 1.05 for n in range(1, 16)])
+    src *= 1 + rasp * np.sin(2 * np.pi * np.cumsum(f / 2) / SR)
+    src += 0.12 * band(noise(sec), 300, 1500)
+    closed = band(src, 150, 480)
+    opened = band(src, 260, 900) + 0.25 * band(src, 900, 1500)
+    return closed / np.max(np.abs(closed)) * (1 - 0.6 * shape) + opened / np.max(np.abs(opened)) * shape
+
+
 def whale_note(points, sec, flutter):
     f = curve(points, sec) * (1 + 0.012 * np.sin(2 * np.pi * 5.3 * t(sec)))
-    x = tone(f, [1, 0.95, 0.8, 0.62, 0.5, 0.38, 0.3, 0.24, 0.18, 0.14])
-    x += 0.5 * tone(f * 1.493, [0.6, 0.4, 0.3, 0.2])      # a sour second voice
-    gate = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * flutter * t(sec)))
-    gate = np.convolve(gate, np.ones(220) / 220, "same")
-    return x * (0.25 + 0.75 * gate)
+    shape = curve([(0, 0.1), (sec * 0.3, 1), (sec * 0.65, 0.7), (sec, 0)], sec)
+    x = mouth(f, sec, shape) + 0.3 * mouth(f * 1.493, sec, shape)      # a sour second voice
+    return x * (0.65 + 0.35 * np.sin(2 * np.pi * flutter * t(sec)))
 
 
 def call(pitch=1.0, distant=False):
@@ -105,52 +116,34 @@ def call(pitch=1.0, distant=False):
     for i, at in enumerate([0.0, 0.24, 0.45, 0.63]):
         f = (78 + i * 17) * pitch
         n = whale_note([(0, f), (0.07, f * 1.5), (0.17, f * 1.15)], 0.17, 38 + i * 7)
-        out = add(out, fade(n, 0.006, 0.05), at, 0.7 + i * 0.1)
+        out = add(out, fade(n, 0.015, 0.06), at, 0.7 + i * 0.1)
     moan = whale_note([(0, 150 * pitch), (0.25, 262 * pitch), (0.6, 205 * pitch), (1.35, 62 * pitch)], 1.35, 21)
     moan *= curve([(0, 0), (0.08, 1), (0.8, 0.9), (1.35, 0)], 1.35)
     out = add(out, moan, 0.84, 1.15)
-    ring = out * np.sin(2 * np.pi * 47 * np.arange(len(out)) / SR)
-    out = np.tanh(1.7 * (out / np.max(np.abs(out)) + 0.5 * ring / np.max(np.abs(ring))))
-    out = 0.55 * digitise(out, 5200, 5) + 0.6 * out
-    out = add(out, fade(tone(np.full(int(SR * 2.1), 39.0 * pitch), [1, 0.4]), 0.3, 0.7), 0.1, 0.13)
+    out = np.tanh(1.3 * out / np.max(np.abs(out)))
+    out = 0.2 * digitise(out, 5200, 6) + 0.9 * out
     if distant:
         return echo(band(out, 60, 750), 3.4, 0.95, 60, 900)
-    return echo(band(out, 32, 4200), 2.2, 0.5, 60, 2200)
+    return echo(band(out, 32, 3000), 2.2, 0.5, 60, 2200)
 
 
-def bark(f0, sec):
-    f = curve([(0, f0 * 0.8), (sec * 0.25, f0 * 1.35), (sec, f0 * 0.75)], sec)
-    src = tone(f, [1 / n ** 0.55 for n in range(1, 24)])
-    src *= 1 + 0.75 * np.sin(2 * np.pi * np.cumsum(f / 2) / SR)       # throaty rasp
-    src += 0.9 * band(noise(sec), 500, 4000)
-    voiced = band(src, 420, 820) + 0.9 * band(src, 1000, 1500) + 0.4 * band(src, 2300, 3200)
-    env = curve([(0, 0), (0.012, 1), (sec * 0.55, 0.75), (sec, 0)], sec)
-    return np.tanh(2.0 * voiced / np.max(np.abs(voiced))) * env
+def round_bark(f0, sec):
+    """More 'owrp' than 'arf': the mouth opens, then closes."""
+    f = curve([(0, f0 * 0.78), (sec * 0.22, f0 * 1.22), (sec * 0.6, f0 * 1.05), (sec, f0 * 0.66)], sec)
+    shape = curve([(0, 0.1), (sec * 0.3, 1), (sec * 0.65, 0.7), (sec, 0)], sec)
+    env = curve([(0, 0), (min(0.03, sec * 0.15), 1), (sec * 0.5, 0.85), (sec * 0.8, 0.4), (sec, 0)], sec)
+    return np.tanh(1.3 * mouth(f, sec, shape)) * env
 
 
 def barks():
     out = np.zeros(1)
     at = 0.0
-    for f0, sec, gap in [(205, 0.13, 0.17), (225, 0.12, 0.15), (250, 0.12, 0.21), (238, 0.12, 0.14), (292, 0.19, 0.2)]:
-        out = add(out, bark(f0, sec), at)
-        out = add(out, bark(f0 * 0.5, sec), at, 0.55)     # something much bigger underneath
+    for f0, sec, gap in [(163, 0.14, 0.17), (179, 0.13, 0.15), (199, 0.14, 0.21), (189, 0.13, 0.14), (232, 0.24, 0.2)]:
+        out = add(out, round_bark(f0, sec), at)
+        out = add(out, round_bark(f0 * 0.5, sec), at, 0.6)     # something much bigger underneath
         at += gap
-    out = 0.35 * digitise(out, 7500, 6) + 0.75 * out
+    out = 0.15 * digitise(out, 7500, 7) + 0.9 * out
     return echo(out, 1.1, 0.38, 120, 3000)
-
-
-def round_bark(f0, sec):
-    """Lower and longer, more 'owrp' than 'arf': the mouth opens, then closes."""
-    f = curve([(0, f0 * 0.78), (sec * 0.22, f0 * 1.22), (sec * 0.6, f0 * 1.05), (sec, f0 * 0.66)], sec)
-    src = tone(f, [1 / n ** 1.05 for n in range(1, 16)])
-    src *= 1 + 0.35 * np.sin(2 * np.pi * np.cumsum(f / 2) / SR)
-    src += 0.12 * band(noise(sec), 300, 1500)
-    closed = band(src, 150, 480)
-    opened = band(src, 260, 900) + 0.25 * band(src, 900, 1500)
-    mouth = curve([(0, 0.1), (sec * 0.3, 1), (sec * 0.65, 0.7), (sec, 0)], sec)
-    voiced = closed / np.max(np.abs(closed)) * (1 - 0.6 * mouth) + opened / np.max(np.abs(opened)) * mouth
-    env = curve([(0, 0), (0.03, 1), (sec * 0.5, 0.85), (sec * 0.8, 0.4), (sec, 0)], sec)
-    return np.tanh(1.3 * voiced) * env
 
 
 def one_bark(distant=False):
@@ -183,11 +176,11 @@ def slam():
 
 
 def rear_up():
-    """Joints winding up before the leg comes down."""
+    """A growl winding up before the leg comes down."""
     s = 0.8
-    f = curve([(0, 70), (0.55, 215), (s, 240)], s) * (1 + 0.03 * np.sign(np.sin(2 * np.pi * 27 * t(s))))
-    x = band(tone(f, [1 / n for n in range(1, 18)]), 180, 2600)
-    x += 0.5 * band(noise(s), 900, 3200) * (np.sin(2 * np.pi * np.cumsum(f / 7) / SR) > 0.6)
+    f = curve([(0, 70), (0.55, 215), (s, 240)], s) * (1 + 0.015 * np.sin(2 * np.pi * 27 * t(s)))
+    x = mouth(f, s, curve([(0, 0), (0.65, 1), (s, 0.6)], s), 0.5)
+    x *= 0.75 + 0.25 * np.sin(2 * np.pi * np.cumsum(f / 7) / SR)
     return echo(x * curve([(0, 0), (0.1, 0.5), (0.65, 1), (s, 0)], s), 0.6, 0.3)
 
 
@@ -273,18 +266,26 @@ def wheels():
     return x[:int(SR * s)]
 
 
-save("call", call(), 0.89)
-save("call_far", call(0.86, True), 0.75)
-save("barks", barks(), 0.85)
-save("bark", one_bark(), 0.85)
-save("bark_far", one_bark(True), 0.7)
-save("footfall", footfall(), 0.8)
-save("slam", slam(), 0.95)
-save("rear_up", rear_up(), 0.6)
-save("snatch", snatch(), 0.65)
-save("splat", splat(), 0.9)
-save("caught", caught(), 0.8)
-save("spill", spill(), 0.7)
-save("step", step(), 0.5)
-save("wind", wind(), 0.5)
-save("wheels", wheels(), 0.45)
+SOUNDS = {
+    "call": (lambda: call(), 0.89),
+    "call_far": (lambda: call(0.86, True), 0.75),
+    "barks": (lambda: barks(), 0.85),
+    "bark": (lambda: one_bark(), 0.85),
+    "bark_far": (lambda: one_bark(True), 0.7),
+    "footfall": (lambda: footfall(), 0.8),
+    "slam": (lambda: slam(), 0.95),
+    "rear_up": (lambda: rear_up(), 0.6),
+    "snatch": (lambda: snatch(), 0.65),
+    "splat": (lambda: splat(), 0.9),
+    "caught": (lambda: caught(), 0.8),
+    "spill": (lambda: spill(), 0.7),
+    "step": (lambda: step(), 0.5),
+    "wind": (lambda: wind(), 0.5),
+    "wheels": (lambda: wheels(), 0.45),
+}
+
+# Give names to remake only those: python tools/make_sounds.py call barks
+for name in sys.argv[1:] or SOUNDS:
+    rng = np.random.default_rng(zlib.crc32(name.encode()))
+    make, peak = SOUNDS[name]
+    save(name, make(), peak)

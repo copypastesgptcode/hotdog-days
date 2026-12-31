@@ -39,7 +39,7 @@ func _initialize() -> void:
 			last_bark = i / 60.0
 	var p: Dictionary = sound.played
 	print("  ", p)
-	check(p.get("call", 0) == T.SWEEPS.size(), "calls once before each sweep")
+	check(p.get("call", 0) == 0, "nothing announces the searchlight")
 	check(p.get("barks", 0) == counts.spotted and counts.spotted > 0, "barks each time it finds you")
 	check(p.get("slam", 0) == counts.spotted, "leg slams each time")
 	check(p.get("spill", 0) == counts.hits, "hotdogs clatter on each hit")

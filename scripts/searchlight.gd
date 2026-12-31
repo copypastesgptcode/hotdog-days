@@ -3,7 +3,6 @@ extends Node2D
 ## the street, then jerks across to the other. It only finds you; the machine
 ## does the rest.
 
-signal waking      # a sweep is about to start
 signal spotted
 
 const T := preload("res://scripts/tuning.gd")
@@ -69,13 +68,10 @@ func _physics_process(delta: float) -> void:
 		stare = move_toward(stare, cart.position.x - path_x(), 260.0 * delta)
 		return
 	stare = move_toward(stare, 0.0, 260.0 * delta)
-	var before := current
 	current = -1
 	for i in sweeps.size():
 		if clock >= sweeps[i].start and clock < sweeps[i].end:
 			current = i
-	if current >= 0 and before < 0:
-		waking.emit()
 	if moving() and not sweeps[current].hit and not cart.is_hidden() \
 			and absf(light_x() - cart.position.x) < T.BEAM_HALF_W + T.SEEN_HALF_W:
 		sweeps[current].hit = true   # found once per sweep
