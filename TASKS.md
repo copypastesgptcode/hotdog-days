@@ -45,7 +45,7 @@ One at a time, in order. Each ends with something to play or look at. If time ru
 
 ## 6. Finish
 
-- [ ] Export the Windows build, check it runs, zip it
+- [x] Export the Windows build, check it runs, zip it
 
 ## Later (ideas that came up during the build)
 
