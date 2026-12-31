@@ -92,7 +92,7 @@ def save(name, x, peak):
 
 def whale_note(points, sec, flutter):
     f = curve(points, sec) * (1 + 0.012 * np.sin(2 * np.pi * 5.3 * t(sec)))
-    x = tone(f, [1, 0.8, 0.65, 0.5, 0.42, 0.3, 0.26, 0.2, 0.15, 0.12])
+    x = tone(f, [1, 0.95, 0.8, 0.62, 0.5, 0.38, 0.3, 0.24, 0.18, 0.14])
     x += 0.5 * tone(f * 1.493, [0.6, 0.4, 0.3, 0.2])      # a sour second voice
     gate = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * flutter * t(sec)))
     gate = np.convolve(gate, np.ones(220) / 220, "same")
@@ -112,7 +112,7 @@ def call(pitch=1.0, distant=False):
     ring = out * np.sin(2 * np.pi * 47 * np.arange(len(out)) / SR)
     out = np.tanh(1.7 * (out / np.max(np.abs(out)) + 0.5 * ring / np.max(np.abs(ring))))
     out = 0.55 * digitise(out, 5200, 5) + 0.6 * out
-    out = add(out, fade(tone(np.full(int(SR * 2.1), 39.0 * pitch), [1, 0.4]), 0.3, 0.7), 0.1, 0.55)
+    out = add(out, fade(tone(np.full(int(SR * 2.1), 39.0 * pitch), [1, 0.4]), 0.3, 0.7), 0.1, 0.13)
     if distant:
         return echo(band(out, 60, 750), 3.4, 0.95, 60, 900)
     return echo(band(out, 32, 4200), 2.2, 0.5, 60, 2200)
@@ -145,7 +145,9 @@ def footfall():
     s = 0.7
     boom = np.sin(2 * np.pi * np.cumsum(curve([(0, 92), (0.1, 48), (s, 34)], s)) / SR) * np.exp(-9 * t(s))
     grit = band(noise(s), 250, 2600) * np.exp(-32 * t(s))
-    return echo(fade(boom + 0.35 * grit), 0.8, 0.3, 40, 900)
+    # A knock higher up, so small speakers have something to play
+    knock = np.sin(2 * np.pi * np.cumsum(curve([(0, 330), (0.06, 190), (s, 150)], s)) / SR) * np.exp(-20 * t(s))
+    return echo(fade(boom + 0.6 * grit + 0.65 * knock), 0.8, 0.3, 40, 900)
 
 
 def slam():
@@ -154,7 +156,7 @@ def slam():
     crack = band(noise(s), 400, 6500) * np.exp(-26 * t(s))
     rubble = band(noise(s) * (rng.random(int(SR * s)) > 0.985) * 6, 600, 5000) * np.exp(-4.5 * t(s))
     metal = tone(np.full(int(SR * s), 173.0), [0.3, 0, 0.5, 0.2, 0, 0.4, 0.3]) * np.exp(-8 * t(s))
-    return echo(fade(np.tanh(1.8 * (boom + 0.9 * crack + 0.6 * rubble + 0.25 * metal))), 1.4, 0.35, 40, 2000)
+    return echo(fade(np.tanh(1.8 * (0.8 * boom + 1.2 * crack + 0.6 * rubble + 0.25 * metal))), 1.4, 0.35, 40, 2000)
 
 
 def rear_up():
@@ -186,7 +188,7 @@ def splat():
     s = 0.6
     thud = np.sin(2 * np.pi * np.cumsum(curve([(0, 170), (0.05, 66), (s, 45)], s)) / SR) * np.exp(-17 * t(s))
     wet = band(noise(s), 250, 2300) * np.exp(-15 * t(s)) * (0.6 + 0.4 * np.sin(2 * np.pi * curve([(0, 46), (s, 14)], s) * t(s)))
-    out = thud + 0.85 * wet
+    out = 0.8 * thud + 1.5 * wet
     for _ in range(9):
         d = 0.05
         drop = np.sin(2 * np.pi * np.cumsum(curve([(0, 420 + 500 * rng.random()), (d, 220)], d)) / SR) * np.exp(-70 * t(d))

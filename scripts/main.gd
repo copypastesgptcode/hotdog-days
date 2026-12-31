@@ -41,6 +41,17 @@ func _ready() -> void:
 	$Machine.hit_cart.connect($Thrower.punish)
 	$Street.thrower = $Thrower
 	$Thrower.person_lost.connect($Street.splat)
+	$Sound.cart = $Cart
+	$Searchlight.waking.connect(func() -> void: $Sound.play("call", $Machine.position.x))
+	$Searchlight.spotted.connect(func() -> void:
+		$Sound.play("barks", $Machine.position.x)
+		$Sound.play("rear_up", $Machine.position.x))
+	$Machine.foot_down.connect(func(x: float) -> void: $Sound.play("footfall", x))
+	$Machine.grabbed.connect(func(x: float) -> void: $Sound.play("snatch", x))
+	$Machine.struck.connect(func(x: float) -> void: $Sound.play("slam", x))
+	$Machine.hit_cart.connect(func() -> void: $Sound.play("spill", $Cart.position.x))
+	$Thrower.person_saved.connect(func(x: float) -> void: $Sound.play("caught", x))
+	$Thrower.person_lost.connect($Sound.died)
 	$HUD.game = self
 	$HUD.restart_pressed.connect(restart)
 

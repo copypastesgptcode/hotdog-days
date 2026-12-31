@@ -2,7 +2,7 @@ extends Node2D
 ## Decides who the machine takes, when, and where they will land. The people it
 ## throws are its children.
 
-signal person_saved
+signal person_saved(x: float)
 signal person_lost(x: float)
 
 const T := preload("res://scripts/tuning.gd")
@@ -128,9 +128,9 @@ func _throw(plan: Dictionary) -> void:
 	victim.look = plan.look
 	victim.spin = rng.randf_range(1.2, 3.2) * (1.0 if rng.randf() < 0.5 else -1.0)
 	victim.launch(plan.from, plan.peak, plan.x)
-	victim.saved.connect(func() -> void:
+	victim.saved.connect(func(x: float) -> void:
 		saved += 1
-		person_saved.emit())
+		person_saved.emit(x))
 	victim.lost.connect(func(x: float) -> void:
 		lost += 1
 		person_lost.emit(x))

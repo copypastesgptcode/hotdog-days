@@ -17,16 +17,16 @@ One at a time, in order. Each ends with something to play or look at. If time ru
 
 - [x] Jointed body and three legs with the hitching walk
 - [x] Crouches to window height, grabs and throws
-- [ ] Machine redesign: hinged body, soft joints, walks upright off the top of the screen, crouches to work
-- [ ] Hotdogs and mustard spill when the cart is hit
+- [x] Machine redesign: hinged body, soft joints, walks upright off the top of the screen, crouches to work
+- [x] Hotdogs and mustard spill when the cart is hit
 - [x] Light shines from its eye, leg strike replaces the light's knockdown
 - [ ] Tune the pacing over the 60 seconds (moved from section 1, so it covers the real machine)
 
 ## 3. The world
 
 - [ ] Street, apartment buildings and dusk sky
-- [ ] Residents: flailing, bouncing, running to safety
-- [ ] Sounds: whale call, excited seal barks when it finds you, thud, catch, footsteps, cart wheels, wind
+- [x] Residents: flailing, bouncing, running to safety
+- [x] Sounds: whale call, excited seal barks when it finds you, thud, catch, footsteps, cart wheels, wind
 
 ## 4. Opening and ending
 

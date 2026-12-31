@@ -6,6 +6,8 @@ extends Node2D
 
 signal struck(x: float)
 signal hit_cart
+signal foot_down(x: float)
+signal grabbed(x: float)
 
 const T := preload("res://scripts/tuning.gd")
 const Victim := preload("res://scripts/victim.gd")
@@ -107,6 +109,10 @@ func _physics_process(delta: float) -> void:
 	_move_feet(delta)
 	if strike_time >= 0.0:
 		_strike(delta)
+	for plan in thrower.warnings:
+		if plan.time - thrower.clock <= T.GRAB_AT and not plan.get("grabbed", false):
+			plan.grabbed = true
+			grabbed.emit(plan.window.x)
 	for release in releases.duplicate():
 		release.age += delta
 		if release.age > 0.3:
@@ -176,6 +182,7 @@ func _move_feet(delta: float) -> void:
 			feet[i] = Vector2(step.to, _rest_y(i))
 			steps[i] = {}
 			sag = 3.0
+			foot_down.emit(feet[i].x)
 			busy -= 1
 	while busy < 2:
 		var worst := -1

@@ -1,7 +1,7 @@
 extends Node2D
 ## Someone thrown from a window. Position is the middle of their body.
 
-signal saved
+signal saved(x: float)
 signal lost(x: float)
 
 const T := preload("res://scripts/tuning.gd")
@@ -83,7 +83,7 @@ func _bounce() -> void:
 	way_out = -1.0 if position.x < T.SCREEN_W / 2.0 else 1.0
 	velocity = Vector2(way_out * T.BOUNCE_SIDE, -T.BOUNCE_UP)
 	cart.awning_hit()
-	saved.emit()
+	saved.emit(position.x)
 
 
 func _draw() -> void:
