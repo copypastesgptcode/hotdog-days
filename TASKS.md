@@ -6,6 +6,7 @@ One at a time, in order. Each ends with something to play or look at. If time ru
 
 - [x] Check Godot and Git, set up the project
 - [x] Player pushes the cart left and right on a one-screen street, with some weight to it
+- [x] Player (the hotdog vendor) and cart redrawn at the new scale, animated (moved up from section 3)
 - [ ] People are thrown up and fall, with landing shadows, catches and splats
 - [ ] 60-second timer, saved and lost score, restart
 - [ ] Searchlight, alleys to hide in, and knockdown
@@ -15,14 +16,14 @@ One at a time, in order. Each ends with something to play or look at. If time ru
 
 ## 2. The machine
 
-- [ ] Jointed body and three legs with the hitching walk
-- [ ] Arm reaches into windows, grabs and throws
+- [ ] Jointed body and three legs with the hitching walk, body past the top of the screen
+- [ ] Crouches to window height, grabs and throws
 - [ ] Detailed machine art (expect a couple of feedback rounds)
 
 ## 3. The world
 
 - [ ] Street, apartment buildings and dusk sky
-- [ ] Player, hotdog cart and residents: pushing, flailing, bouncing
+- [ ] Residents: flailing, bouncing, running to safety
 - [ ] Sounds: call, thud, catch, footsteps, cart wheels, wind
 
 ## 4. Opening and ending

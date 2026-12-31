@@ -36,14 +36,24 @@ func _initialize() -> void:
 	check(cart.velocity > 0.0 and cart.velocity < T.CART_MAX_SPEED, "takes a moment to get rolling")
 	await frames(30)
 	check(is_equal_approx(cart.velocity, T.CART_MAX_SPEED), "reaches full speed")
+	var seen := {}
+	for i in 24:
+		await physics_frame
+		seen[cart.person_frame()] = true
+	check(seen.size() == 8 and seen.keys().max() == 7, "plays all 8 pushing frames")
 	check(cart.pusher_x < 0.0, "person is behind the cart going right")
 	key(KEY_D, false)
 	var let_go := cart.position.x
-	await frames(40)
+	await frames(8)
+	check(cart.person_frame() == 12, "leans back to brake")
+	await frames(32)
+	check(cart.person_frame() >= 8 and cart.person_frame() <= 11, "stands and breathes when stopped")
 	var roll := cart.position.x - let_go
 	check(cart.velocity == 0.0 and roll > 10.0 and roll < 60.0, "rolls to a stop (%.0f px)" % roll)
 	key(KEY_LEFT, true)
-	await frames(30)
+	await frames(6)
+	check(cart.person_frame() >= 13, "runs around the cart to change sides")
+	await frames(24)
 	check(cart.velocity < 0.0 and cart.pusher_x > 0.0, "arrow key goes left, person swaps sides")
 	await frames(240)
 	check(is_equal_approx(cart.position.x, T.CART_EDGE), "stops at the left edge")
