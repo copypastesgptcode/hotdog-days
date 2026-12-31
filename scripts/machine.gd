@@ -42,6 +42,7 @@ var steps := [{}, {}, {}]
 var strike_time := -1.0  # seconds since it saw you, or -1
 var strike_leg := 0
 var roused := false      # eye lit and watching you, during the opening
+var leaving := false     # the round is over and it has better things to do
 var excited := 0.0       # time left quivering after a bark
 var strike_x := 0.0
 var strike_from := Vector2.ZERO
@@ -139,6 +140,8 @@ func _physics_process(delta: float) -> void:
 
 ## Where the body wants to be, and what the head is looking at.
 func _goal() -> Dictionary:
+	if leaving:
+		return {x = 1100.0, y = T.BODY_STAND, look = 1100.0}
 	if strike_time >= 0.0:
 		var side := signf(position.x - strike_x) if position.x != strike_x else 1.0
 		return {x = strike_x + side * 85.0, y = T.BODY_ATTACK, look = strike_x}
@@ -160,7 +163,8 @@ func _goal() -> Dictionary:
 
 
 func _walk(goal_x: float, delta: float) -> void:
-	goal_x = clampf(goal_x, T.BODY_MIN_X, T.BODY_MAX_X)
+	if not leaving:
+		goal_x = clampf(goal_x, T.BODY_MIN_X, T.BODY_MAX_X)
 	var charging := strike_time >= 0.0
 	burst -= delta
 	if burst < -0.12:

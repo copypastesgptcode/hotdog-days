@@ -25,7 +25,10 @@ func _initialize() -> void:
 	var counts := {spotted = 0, hits = 0}
 	main.get_node("Searchlight").spotted.connect(func() -> void: counts.spotted += 1)
 	main.get_node("Machine").hit_cart.connect(func() -> void: counts.hits += 1)
+	var called := -1
 	for i in 60 * 61:
+		if i == 60 * 59:
+			called = sound.played.get("call", 0)
 		# Push back and forth between sweeps, stand still during them
 		var push: bool = not main.get_node("Searchlight").active()
 		Input.action_release("push_left")
@@ -39,7 +42,7 @@ func _initialize() -> void:
 			last_bark = i / 60.0
 	var p: Dictionary = sound.played
 	print("  ", p)
-	check(p.get("call", 0) == 0, "nothing announces the searchlight")
+	check(called == 0, "nothing announces the searchlight")
 	check(p.get("barks", 0) == counts.spotted and counts.spotted > 0, "barks each time it finds you")
 	check(p.get("slam", 0) == counts.spotted, "leg slams each time")
 	check(p.get("spill", 0) == counts.hits, "hotdogs clatter on each hit")

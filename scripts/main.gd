@@ -3,10 +3,12 @@ extends Node2D
 const T := preload("res://scripts/tuning.gd")
 const STREET := preload("res://art/street.png")
 const Opening := preload("res://scripts/opening.gd")
+const Ending := preload("res://scripts/ending.gd")
 const WINDOWS := preload("res://art/windows.png")
 
 var with_opening := false
 var opening: Node2D
+var ending: Node2D
 var time_left := T.ROUND_TIME
 var lit_windows := []
 var broken_drawn := 0
@@ -100,13 +102,30 @@ func _physics_process(delta: float) -> void:
 		time_left = maxf(0.0, time_left - delta)
 		$Cart.can_push = time_left > 0.0
 	else:
+		if over_for == 0.0:
+			_start_ending()
 		over_for += delta
-		$HUD.show_result = over_for >= T.RESULT_DELAY
+		if over_for >= T.RESULT_DELAY:
+			$HUD.show_result = true
+			$HUD.visible = true
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed("restart"):
 		restart()
+	elif over_for > 0.0 and event is InputEventKey and event.pressed and event.physical_keycode in [KEY_SPACE, KEY_ENTER, KEY_ESCAPE]:
+		over_for = maxf(over_for, T.RESULT_DELAY)
+		ending.skip()
+
+
+func _start_ending() -> void:
+	$Searchlight.current = -1
+	$Searchlight.process_mode = PROCESS_MODE_DISABLED
+	ending = Ending.new()
+	for part in ["Cart", "Machine", "Sound"]:
+		ending.set(part.to_lower(), get_node(part))
+	add_child(ending)
+	$HUD.visible = false
 
 
 func restart() -> void:

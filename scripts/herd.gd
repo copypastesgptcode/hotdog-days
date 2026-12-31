@@ -27,6 +27,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	draw_texture(SKY, Vector2.ZERO)
+	draw_rect(Rect2(0, -600, 640, 600), Color("7c4238"))      # more sky, for when the view climbs
 	for i in WALKERS.size():
 		_walker(i, WALKERS[i])
 

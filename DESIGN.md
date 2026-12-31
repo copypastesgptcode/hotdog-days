@@ -31,7 +31,7 @@ It pretends to be a gentle hotdog-selling game: close up, sunny afternoon, birds
 
 ## Ending
 
-The machine stops and sounds its call. Others answer from far away. The machines on the skyline stop and turn their lights this way, then the score. If time allows, the view pulls back again to an isometric city full of machines (one flat picture with small machines moving across it, not a playable mode).
+The machine sounds its call, loses interest in you and walks off. The view climbs through smoke, and pulls back over a whole city being invaded: dozens of machines, some gigantic, fires, landings, helicopters fighting back. Your street is one highlighted tile, with the score in a strategy-game panel. It hints at a much bigger game. It is a picture, not a playable mode. Skippable.
 
 ## Look
 

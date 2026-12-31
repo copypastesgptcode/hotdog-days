@@ -32,13 +32,12 @@ One at a time, in order. Each ends with something to play or look at. If time ru
 ## 4. Opening and ending
 
 - [x] Opening: sunny walk into town, sunset, hotdog sale, pull-back, skippable
-- [ ] Simple ending: horns answer, skyline silhouettes, score
+- [x] Ending: pull back from the street to the whole invaded city, score (includes the city ending from section 5)
 
 **Checkpoint: this is the complete game.** Export a test build here, before any extras.
 
 ## 5. Nice to have, in this order
 
-- [ ] Isometric city ending
 - [ ] Giant legs passing close to the camera
 - [ ] Screen shake and dust
 - [ ] Background ambience beyond the wind

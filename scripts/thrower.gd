@@ -61,6 +61,8 @@ static func release_point(window: Vector2) -> Vector2:
 ## A random window near enough for the machine to get to in time.
 func _pick_window(from_list: Array, near_x: float) -> Vector2:
 	var near := from_list.filter(func(w: Vector2) -> bool: return absf(w.x - near_x) <= T.WINDOW_RANGE and w != last_window)
+	if near.is_empty():
+		near = from_list
 	return near[rng.randi_range(0, near.size() - 1)]
 
 

@@ -48,7 +48,12 @@ const ESCAPE_SPEED := 150.0
 # Round
 const ROUND_TIME := 60.0
 const LAST_LANDING := 59.3     # nobody is thrown who would land after this
-const RESULT_DELAY := 1.2      # pause between time running out and the score
+const RESULT_DELAY := 10.4     # from time running out to the score, with the ending between
+const END_CALL := 0.8
+const END_RISE := 2.4          # the view starts to climb
+const END_SMOKE := 4.6         # hidden by smoke: the street is swapped for the city
+const END_WIDE := 9.6          # the whole city is in view
+const END_ANSWERS := [3.0, 5.4, 6.3, 7.0, 8.2]
 
 # Searchlight. Quiet sweeps have nobody landing during them; later ones overlap throws.
 const SWEEPS := [
