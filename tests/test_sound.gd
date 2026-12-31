@@ -19,6 +19,9 @@ func _initialize() -> void:
 	await process_frame
 	var sound: Node = main.get_node("Sound")
 	var thrower: Node = main.get_node("Thrower")
+	var closest := INF
+	var last_bark := -INF
+	var barks_before := 0
 	var counts := {spotted = 0, hits = 0}
 	main.get_node("Searchlight").spotted.connect(func() -> void: counts.spotted += 1)
 	main.get_node("Machine").hit_cart.connect(func() -> void: counts.hits += 1)
@@ -30,6 +33,10 @@ func _initialize() -> void:
 		if push:
 			Input.action_press("push_right" if i / 90 % 2 == 0 else "push_left")
 		await physics_frame
+		if sound.played.get("bark", 0) > barks_before:
+			barks_before += 1
+			closest = minf(closest, i / 60.0 - last_bark)
+			last_bark = i / 60.0
 	var p: Dictionary = sound.played
 	print("  ", p)
 	check(p.get("call", 0) == T.SWEEPS.size(), "calls once before each sweep")
@@ -37,6 +44,8 @@ func _initialize() -> void:
 	check(p.get("slam", 0) == counts.spotted, "leg slams each time")
 	check(p.get("spill", 0) == counts.hits, "hotdogs clatter on each hit")
 	check(p.get("splat", 0) == thrower.lost, "a splat for each person lost")
+	check(p.get("bark", 0) > 3 and closest >= sound.BARK_REST - 0.3, "barks over the dead, never closer than %.1f s apart" % closest)
+	check(p.get("bark_far", 0) >= p.get("bark", 0) - 1, "others answer from the skyline")
 	check(p.get("caught", 0) == thrower.saved, "a catch for each person saved")
 	check(p.get("snatch", 0) == thrower.thrown, "glass breaks for each person taken")
 	check(p.get("footfall", 0) > 20 and p.get("step", 0) > 20, "footsteps, large and small")

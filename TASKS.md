@@ -20,6 +20,7 @@ One at a time, in order. Each ends with something to play or look at. If time ru
 - [x] Machine redesign: hinged body, soft joints, walks upright off the top of the screen, crouches to work
 - [x] Hotdogs and mustard spill when the cart is hit
 - [x] Light shines from its eye, leg strike replaces the light's knockdown
+- [x] Distant machines on the skyline
 - [ ] Tune the pacing over the 60 seconds (moved from section 1, so it covers the real machine)
 
 ## 3. The world

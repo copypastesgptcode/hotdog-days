@@ -1,5 +1,5 @@
 extends "res://tools/pixel_art.gd"
-## Draws the street at dusk as one picture, plus the windows, which change.
+## Draws the dusk sky, the street in front of it, and the windows, which change.
 ## Run: godot --headless --path . -s tools/make_street_art.gd
 
 const T := preload("res://scripts/tuning.gd")
@@ -30,6 +30,9 @@ func _initialize() -> void:
 	begin(Vector2i(W, H), Vector2.ZERO)
 	sky()
 	skyline(FAR, 14, 34, 58, 84)
+	img.save_png("res://art/sky.png")
+	# Everything from here on goes in front of the distant machines
+	begin(Vector2i(W, H), Vector2.ZERO)
 	skyline(NEAR, 18, 46, 72, 92)
 	for alley in T.ALLEYS:
 		alleyway(int(alley.x), int(alley.y))

@@ -4,10 +4,11 @@ extends Node2D
 
 const T := preload("res://scripts/tuning.gd")
 const VOICES := 20
+const BARK_REST := 4.0    # at least this long between barks over the dead
 
 # name: [volume in dB, how much the pitch varies]
 const MIX := {
-	call = [-3.0, 0.03], call_far = [-6.0, 0.05], barks = [-4.0, 0.06], footfall = [-13.0, 0.12],
+	call = [-3.0, 0.03], call_far = [-6.0, 0.05], barks = [-4.0, 0.06], bark = [-5.0, 0.08], bark_far = [-10.0, 0.14], footfall = [-13.0, 0.12],
 	slam = [-2.0, 0.05], rear_up = [-9.0, 0.06], snatch = [-11.0, 0.12], splat = [-5.0, 0.12],
 	caught = [-7.0, 0.1], spill = [-7.0, 0.05], step = [-17.0, 0.15],
 }
@@ -21,6 +22,10 @@ var hush := 0.0          # the street goes quiet for a moment after someone dies
 var last_frame := -1
 var played := {}         # how many times each sound has been used, for tests
 var cart: Node2D
+var machine: Node2D
+var herd: Node2D
+var bark_rest := 0.0
+var waiting: Array[Dictionary] = []   # barks still to come: time left, who (-1 is the near one)
 
 
 func _ready() -> void:
@@ -70,10 +75,32 @@ func play(key: String, x := T.SCREEN_W / 2.0) -> void:
 func died(x: float) -> void:
 	play("splat", x)
 	hush = 0.7
+	if bark_rest > 0.0:
+		return
+	bark_rest = BARK_REST
+	# A moment of silence, then it barks, and others answer from the skyline.
+	waiting.append({left = randf_range(0.4, 0.55), who = -1})
+	var others := range(herd.WALKERS.size())
+	others.shuffle()
+	var at := 0.95
+	for i in randi_range(1, 3):
+		at += randf_range(0.2, 0.55)
+		waiting.append({left = at, who = others[i]})
 
 
 func _physics_process(delta: float) -> void:
 	hush = maxf(0.0, hush - delta)
+	bark_rest = maxf(0.0, bark_rest - delta)
+	for bark in waiting.duplicate():
+		bark.left -= delta
+		if bark.left <= 0.0:
+			waiting.erase(bark)
+			if bark.who < 0:
+				play("bark", machine.position.x)
+				machine.excited = 0.35
+			else:
+				play("bark_far", herd.walker_x(bark.who))
+				herd.answer(bark.who)
 	wind.volume_db = move_toward(wind.volume_db, -34.0 if hush > 0.0 else -15.0, (90.0 if hush > 0.0 else 16.0) * delta)
 	var roll := absf(cart.velocity) / T.CART_MAX_SPEED
 	wheels.volume_db = lerpf(-46.0, -17.0, sqrt(roll)) if roll > 0.02 else -80.0

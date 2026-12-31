@@ -41,6 +41,7 @@ var feet: Array[Vector2] = []
 var steps := [{}, {}, {}]
 var strike_time := -1.0  # seconds since it saw you, or -1
 var strike_leg := 0
+var excited := 0.0       # time left quivering after a bark
 var strike_x := 0.0
 var strike_from := Vector2.ZERO
 var releases: Array[Dictionary] = []
@@ -106,6 +107,7 @@ func _physics_process(delta: float) -> void:
 	_walk(goal.x, delta)
 	position.y = lerpf(position.y, goal.y, 1.0 - exp(-7.0 * delta))
 	sag = move_toward(sag, 0.0, 14.0 * delta)
+	excited = maxf(0.0, excited - delta)
 	_move_feet(delta)
 	if strike_time >= 0.0:
 		_strike(delta)
@@ -251,7 +253,7 @@ func _front() -> Transform2D:
 	var tilt := 0.24 * crouch() + 0.015 * sin(clock * 2.2)
 	if searchlight.active():
 		tilt += 0.05 * sin(clock * 7.0)
-	if strike_time >= 0.0 and strike_time < T.STRIKE_LOCK:
+	if excited > 0.0 or (strike_time >= 0.0 and strike_time < T.STRIKE_LOCK):
 		tilt += 0.07 * sin(clock * 48.0)
 	return Transform2D(tilt, Vector2.ZERO)
 

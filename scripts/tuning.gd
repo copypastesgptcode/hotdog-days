@@ -6,10 +6,10 @@ const SCREEN_W := 640.0
 const GROUND_Y := 334.0
 
 # Cart
-const CART_MAX_SPEED := 210.0
-const CART_ACCEL := 460.0      # getting rolling
-const CART_BRAKE := 560.0      # rolling to a stop with no key held
-const CART_TURN := 900.0       # pushing against the current roll
+const CART_MAX_SPEED := 182.0
+const CART_ACCEL := 320.0      # getting rolling
+const CART_BRAKE := 430.0      # rolling to a stop with no key held
+const CART_TURN := 620.0       # pushing against the current roll
 const CART_EDGE := 64.0        # closest the cart's middle gets to the screen edge
 const AWNING_HALF_W := 36.0
 const AWNING_HEIGHT := 70.0    # above the ground
@@ -25,17 +25,20 @@ const WINDOW_SIZE := Vector2(24, 38)
 # Throws
 const FIRST_THROW := 1.0
 const THROW_WARNING := 0.9     # the machine reaches for the window this long before the throw
-const LANDING_GAP := 2.4       # time between one landing and the next
-const THROW_GRAVITY := 180.0
+const GAP_START := 2.1         # time between landings at the start of the round...
+const GAP_END := 1.2           # ...shrinking to this by the end
+const THROW_GRAVITY := 210.0
 const PEAK_HIGHEST := 15.0     # top of the arc, measured from the top of the screen
 const PEAK_LOWEST := 70.0
 const LAND_MIN := 50.0
 const LAND_MAX := 590.0
-const REACH_SLACK := 0.55      # seconds of leeway when choosing a reachable landing spot
-const REACH_SHARE := 0.85      # share of the cart's possible travel a throw may demand
+const SLACK_START := 0.55      # seconds of leeway when choosing a reachable landing spot,
+const SLACK_END := 0.1         # nearly none by the end: some cannot be saved
+const REACH_START := 0.92      # share of the cart's possible travel a throw may demand
+const REACH_END := 1.0
 
 # Catching
-const CATCH_MARGIN := 10.0     # forgiveness either side of the awning
+const CATCH_MARGIN := 5.0     # forgiveness either side of the awning
 const CATCH_DEPTH := 16.0      # how far past the awning still counts
 const BOUNCE_UP := 150.0
 const BOUNCE_SIDE := 75.0
@@ -50,7 +53,7 @@ const RESULT_DELAY := 1.2      # pause between time running out and the score
 # Searchlight. Quiet sweeps have nobody landing during them; later ones overlap throws.
 const SWEEPS := [
 	{start = 9.0, quiet = true},
-	{start = 22.0, quiet = true},
+	{start = 22.0, quiet = false},
 	{start = 34.0, quiet = false},
 	{start = 45.0, quiet = false},
 ]
@@ -62,7 +65,7 @@ const SWEEP_STEP_MAX := 95.0
 const BEAM_HALF_W := 42.0
 const SEEN_HALF_W := 20.0      # how much of the cart's middle has to be lit
 const STARE_AFTER := 0.3       # light lingers after the strike lands
-const DOWN_TIME := 2.0
+const DOWN_TIME := 2.7
 const ALLEYS := [Vector2(150, 245), Vector2(395, 490)]
 const HIDE_HALF_W := 27.0      # how close to the middle of an alley counts as hidden
 
@@ -85,7 +88,7 @@ const WINDOW_RANGE := 175.0        # furthest it moves between one window and th
 const RELEASE_OFFSET := Vector2(34, -34)
 
 # Leg strike, timed from the moment you are seen
-const STRIKE_LOCK := 0.55          # stops following you
+const STRIKE_LOCK := 0.63          # stops following you
 const STRIKE_FALL := 0.82          # leg starts down
 const STRIKE_LAND := 0.95
-const STRIKE_HALF_W := 46.0
+const STRIKE_HALF_W := 50.0

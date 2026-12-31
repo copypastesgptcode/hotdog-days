@@ -44,6 +44,8 @@ func _ready() -> void:
 	$Street.thrower = $Thrower
 	$Thrower.person_lost.connect($Street.splat)
 	$Sound.cart = $Cart
+	$Sound.machine = $Machine
+	$Sound.herd = $Herd
 	$Searchlight.waking.connect(func() -> void: $Sound.play("call", $Machine.position.x))
 	$Searchlight.spotted.connect(func() -> void:
 		$Sound.play("barks", $Machine.position.x)

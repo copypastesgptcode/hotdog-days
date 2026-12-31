@@ -54,6 +54,7 @@ func _initialize() -> void:
 
 	var thrown := 0
 	var saved := 0
+	var early_lost := [0]
 	for game_seed in 12:
 		var main: Node = load("res://main.tscn").instantiate()
 		root.add_child(main)
@@ -62,6 +63,9 @@ func _initialize() -> void:
 		var thrower: Node2D = main.get_node("Thrower")
 		var cart: Node2D = main.get_node("Cart")
 		thrower.rng.seed = game_seed + 1
+		thrower.person_lost.connect(func(_x: float) -> void:
+			if thrower.clock < 30.0:
+				early_lost[0] += 1)
 		thrower.person_lost.connect(func(x: float) -> void:
 			print("  missed: seed %d, %.1f s, fell at %.0f, cart at %.0f moving %.0f" % [game_seed + 1, thrower.clock, x, cart.position.x, cart.velocity]))
 		thrower.child_entered_tree.connect(func(v: Node) -> void:
@@ -78,6 +82,7 @@ func _initialize() -> void:
 		thrown += thrower.saved + thrower.lost
 		saved += thrower.saved
 		main.free()
-	check(thrown > 200 and saved == thrown, "robot player caught %d of %d in twelve 60-second runs" % [saved, thrown])
+	check(early_lost[0] == 0, "with no light, everyone can be saved in the first half (%d lost)" % early_lost[0])
+	check(thrown > 200 and saved > thrown * 0.88 and saved < thrown, "robot player caught %d of %d in twelve 60-second runs" % [saved, thrown])
 	print("RESULT: ", "all passed" if failures == 0 else "%d failed" % failures)
 	quit(failures)

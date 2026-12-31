@@ -1,7 +1,7 @@
 extends SceneTree
 ## Hiding, being spotted, dodging the leg, and robot players with different habits.
 ## Run: godot --headless --fixed-fps 60 --path . -s tests/test_searchlight.gd -- <part>
-## Parts: hiding, dodging, careful, bold, ignores, dodges
+## Parts: hiding, dodging, careful, bold, ignores, dodges, human (slow reactions, sloppy aim)
 
 const T := preload("res://scripts/tuning.gd")
 const Victim := preload("res://scripts/victim.gd")
@@ -59,7 +59,7 @@ func parked(x: float) -> Array:
 	var hits := [0]
 	main.get_node("Searchlight").spotted.connect(func() -> void: hits[0] += 1)
 	var down := 0
-	for i in 60 * 18:
+	for i in 60 * 21:   # long enough for both people to land, before the second sweep
 		await physics_frame
 		if cart.down_for > 0.0:
 			down += 1
@@ -101,9 +101,13 @@ func play(habit: String) -> Dictionary:
 				print("  spotted: round %d, %.1f s, light %.0f, cart %.0f" % [n + 1, light.clock, light.light_x(), cart.position.x]))
 		main.get_node("Machine").hit_cart.connect(func() -> void: total.struck += 1)
 		thrower.person_lost.connect(func(_x: float) -> void:
-			if light.clock < T.SWEEPS[2].start:
+			if light.clock < T.SWEEPS[1].start:
 				total.early_lost += 1
 				print("  early loss: round %d, %.1f s, fell at %.0f, cart at %.0f" % [n + 1, light.clock, _x, cart.position.x]))
+		var seen: Array[float] = []
+		var aimed_at: Node2D = null
+		var slip := 0.0
+		seed(n)
 		for i in 60 * 61:
 			var next: Node2D = null
 			for child in thrower.get_children():
@@ -124,6 +128,13 @@ func play(habit: String) -> Dictionary:
 					# The light has passed: follow it, but do not run into it.
 					var limit: float = light.light_x() - way * 85.0
 					target = minf(target, limit) if way > 0.0 else maxf(target, limit)
+			if habit == "human":
+				# Acts on what it saw a third of a second ago, and misjudges by a little
+				if next and next != aimed_at:
+					aimed_at = next
+					slip = randf_range(-24.0, 24.0)
+				seen.append(target + (slip if next and target == next.land_x else 0.0))
+				target = seen[maxi(0, seen.size() - 20)]
 			steer(cart, target)
 			await physics_frame
 		total.saved += thrower.saved
@@ -147,17 +158,17 @@ func _initialize() -> void:
 				var seen: Array = await parked(x)
 				check(seen[0] == 1, "spotted once per sweep in the open at %.0f" % x)
 				check(absf(seen[1] - T.DOWN_TIME) < 0.1, "on the ground for %.1f s" % seen[1])
-				check(seen[2] == 1, "being hit costs a life")
+				check(seen[2] == 2, "being hit costs two lives")
 				check(seen[3] == 7, "hotdogs spill and stay on the street")
 		"dodging":
 			check(not await dodge(0.25, "push_right", 320.0), "a quarter-second reaction dodges the leg")
 			check(not await dodge(0.25, "push_left", 320.0), "dodging works both ways")
-			check(await dodge(0.6, "push_right", 320.0), "reacting late does not")
+			check(await dodge(0.42, "push_right", 320.0), "reacting a little late does not")
 			check(await dodge(9.0, "push_right", 320.0), "standing still does not")
 		"careful":
 			var careful := await play(part)
 			check(careful.hits == 0, "there is always time to hide")
-			check(careful.early_lost == 0, "everyone can be saved before the third sweep")
+			check(careful.early_lost == 0, "everyone can be saved before the second sweep")
 			check(careful.lost > 0, "hiding costs lives late in the round")
 		_:
 			await play(part)

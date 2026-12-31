@@ -139,6 +139,29 @@ def barks():
     return echo(out, 1.1, 0.38, 120, 3000)
 
 
+def round_bark(f0, sec):
+    """Lower and longer, more 'owrp' than 'arf': the mouth opens, then closes."""
+    f = curve([(0, f0 * 0.78), (sec * 0.22, f0 * 1.22), (sec * 0.6, f0 * 1.05), (sec, f0 * 0.66)], sec)
+    src = tone(f, [1 / n ** 1.05 for n in range(1, 16)])
+    src *= 1 + 0.35 * np.sin(2 * np.pi * np.cumsum(f / 2) / SR)
+    src += 0.12 * band(noise(sec), 300, 1500)
+    closed = band(src, 150, 480)
+    opened = band(src, 260, 900) + 0.25 * band(src, 900, 1500)
+    mouth = curve([(0, 0.1), (sec * 0.3, 1), (sec * 0.65, 0.7), (sec, 0)], sec)
+    voiced = closed / np.max(np.abs(closed)) * (1 - 0.6 * mouth) + opened / np.max(np.abs(opened)) * mouth
+    env = curve([(0, 0), (0.03, 1), (sec * 0.5, 0.85), (sec * 0.8, 0.4), (sec, 0)], sec)
+    return np.tanh(1.3 * voiced) * env
+
+
+def one_bark(distant=False):
+    out = round_bark(208, 0.36)
+    out = add(out, round_bark(104, 0.38), 0.0, 0.6)
+    out = 0.15 * digitise(out, 7500, 7) + 0.9 * out
+    if distant:      # blurred and dulled by a mile of streets
+        return echo(band(out, 150, 1150), 2.6, 0.9, 120, 1300)
+    return echo(out, 1.2, 0.4, 120, 3000)
+
+
 # --- The machine's body --------------------------------------------------
 
 def footfall():
@@ -253,6 +276,8 @@ def wheels():
 save("call", call(), 0.89)
 save("call_far", call(0.86, True), 0.75)
 save("barks", barks(), 0.85)
+save("bark", one_bark(), 0.85)
+save("bark_far", one_bark(True), 0.7)
 save("footfall", footfall(), 0.8)
 save("slam", slam(), 0.95)
 save("rear_up", rear_up(), 0.6)
