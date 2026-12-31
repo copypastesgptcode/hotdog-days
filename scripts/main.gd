@@ -2,8 +2,11 @@ extends Node2D
 
 const T := preload("res://scripts/tuning.gd")
 const STREET := preload("res://art/street.png")
+const Opening := preload("res://scripts/opening.gd")
 const WINDOWS := preload("res://art/windows.png")
 
+var with_opening := false
+var opening: Node2D
 var time_left := T.ROUND_TIME
 var lit_windows := []
 var broken_drawn := 0
@@ -57,9 +60,33 @@ func _ready() -> void:
 	$Thrower.person_lost.connect($Sound.died)
 	$HUD.game = self
 	$HUD.restart_pressed.connect(restart)
+	if with_opening:
+		_start_opening()
+
+
+## The game waits, hidden and still, until the opening hands over.
+func _start_opening() -> void:
+	opening = Opening.new()
+	opening.scenery = self
+	for part in ["Cart", "Machine", "Herd", "Ash", "Street", "Sound"]:
+		opening.set(part.to_lower(), get_node(part))
+	_hold(true)
+	opening.finished.connect(func() -> void:
+		opening = null
+		_hold(false))
+	add_child(opening)
+	move_child(opening, 0)
+
+
+func _hold(on: bool) -> void:
+	for part in [$Machine, $Thrower, $Searchlight]:
+		part.process_mode = PROCESS_MODE_DISABLED if on else PROCESS_MODE_INHERIT
+	$HUD.visible = not on
 
 
 func _physics_process(delta: float) -> void:
+	if opening:
+		return
 	# The light comes on in the window it is reaching for.
 	var lit := []
 	for warning in $Thrower.warnings:

@@ -7,6 +7,8 @@ const CART := preload("res://art/cart.png")
 const WHEEL := preload("res://art/wheel.png")
 
 # Frames in player.png
+const TOSS := 25
+const LOOK_UP := 26
 const PUSH := 0    # 8 frames
 const IDLE := 8    # 4 frames
 const BRAKE := 12  # 1 frame
@@ -14,6 +16,10 @@ const RUN := 13    # 8 frames, hands free
 const FLAIL := 21  # 4 frames, drawn lying down after a knockdown
 
 var can_push := true
+var act := -1          # a frame to hold instead, during the opening
+var min_x := T.CART_EDGE
+var max_x := T.SCREEN_W - T.CART_EDGE
+var top_speed := T.CART_MAX_SPEED
 var down_for := 0.0     # seconds left on the ground
 var velocity := 0.0
 var facing := 1.0
@@ -43,11 +49,11 @@ func _physics_process(delta: float) -> void:
 	else:
 		facing = signf(push)
 		var rate := T.CART_TURN if velocity * push < 0.0 else T.CART_ACCEL
-		velocity = move_toward(velocity, push * T.CART_MAX_SPEED, rate * delta)
+		velocity = move_toward(velocity, push * top_speed, rate * delta)
 
 	var old_x := position.x
 	position.x += velocity * delta
-	var clamped := clampf(position.x, T.CART_EDGE, T.SCREEN_W - T.CART_EDGE)
+	var clamped := clampf(position.x, min_x, max_x)
 	if clamped != position.x:
 		position.x = clamped
 		velocity = 0.0
@@ -88,6 +94,8 @@ func swapping_sides() -> bool:
 
 
 func person_frame() -> int:
+	if act >= 0:
+		return act
 	var stride := posmod(int(steps / T.RUN_CYCLE_PX * 8.0), 8)
 	if swapping_sides():
 		return RUN + stride

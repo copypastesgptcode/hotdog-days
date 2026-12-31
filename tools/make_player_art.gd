@@ -26,6 +26,8 @@ const RESIDENTS := [
 	{top = CREAM, legs = SLATE, shoes = TAN, skin = TAN, hair = Color("1d1519"), girth = 5.0, bare = true, robe = false, vendor = false},
 ]
 
+const CUSTOMER := {top = MUSTARD, legs = SLATE, shoes = CREAM, skin = TAN, hair = Color("1d1519"), girth = 5.2, bare = true, robe = false, vendor = false}
+
 var look: Dictionary = VENDOR
 
 
@@ -41,7 +43,17 @@ func _initialize() -> void:
 		frames.append(person(run_pose(i / 8.0, false)))
 	for i in 4:
 		frames.append(person(flail_pose(i)))
+	frames.append(person(toss_pose()))
+	frames.append(person(look_up_pose()))
 	save_strip(frames, "res://art/player.png")
+	look = CUSTOMER
+	var buyer: Array[Image] = []
+	for hand in [Vector2(3, -21), Vector2(17, -33), Vector2(10, -41), Vector2(12, -36)]:   # stand, reach, bite, chew
+		buyer.append(person(stand_pose(hand)))
+	buyer.append(person(look_up_pose()))
+	for i in 8:
+		buyer.append(person(run_pose(i / 8.0, false)))
+	save_strip(buyer, "res://art/customer.png")
 	for n in RESIDENTS.size():
 		look = RESIDENTS[n]
 		var strip: Array[Image] = []
@@ -98,6 +110,28 @@ func idle_pose(i: int) -> Dictionary:
 		near_hand = Vector2(17, -27), far_hand = Vector2(17, -28),
 		flap = 0.5, wave = i * PI / 2.0,
 	}
+
+
+func stand_pose(hand: Vector2) -> Dictionary:
+	var pose := idle_pose(0)
+	pose.near_hand = hand
+	pose.far_hand = Vector2(0, -21)
+	return pose
+
+
+func toss_pose() -> Dictionary:
+	var pose := idle_pose(0)
+	pose.near_hand = Vector2(15, -47)
+	return pose
+
+
+func look_up_pose() -> Dictionary:
+	var pose := idle_pose(0)
+	pose.shoulder = Vector2(0, -37.5)
+	pose.head = Vector2(-2.5, -43)
+	pose.near_hand = Vector2(10, -34)
+	pose.far_hand = Vector2(8, -31)
+	return pose
 
 
 func brake_pose() -> Dictionary:

@@ -41,6 +41,7 @@ var feet: Array[Vector2] = []
 var steps := [{}, {}, {}]
 var strike_time := -1.0  # seconds since it saw you, or -1
 var strike_leg := 0
+var roused := false      # eye lit and watching you, during the opening
 var excited := 0.0       # time left quivering after a bark
 var strike_x := 0.0
 var strike_from := Vector2.ZERO
@@ -58,6 +59,16 @@ func _ready() -> void:
 		if strike_time >= 0.0:
 			_draw_leg(front, strike_leg, Color.WHITE))
 	add_child(front)
+
+
+## Standing square, as at the start of a round.
+func plant_feet() -> void:
+	for i in 3:
+		raise_foot(i, 0.0)
+
+
+func raise_foot(i: int, by: float) -> void:
+	feet[i] = Vector2(T.SCREEN_W / 2.0 + [-T.STANCE_TALL, 12.0, T.STANCE_TALL][i], _rest_y(i) - by)
 
 
 ## 0 when upright, 1 when crouched right down.
@@ -283,12 +294,12 @@ func _draw_body() -> void:
 
 func _draw_eye() -> void:
 	var middle := (eye() - position).round()
-	var awake: bool = searchlight.active()
+	var awake: bool = searchlight.active() or roused
 	draw_circle(middle, 8.0, INK)
 	draw_circle(middle, 6.5, GREEN if awake else Color("3f7a3a"))
 	var aim := Vector2(0, 2)
 	if awake:
-		aim = (Vector2(searchlight.light_x(), T.GROUND_Y) - eye()).normalized() * 2.5
+		aim = (Vector2(cart.position.x if roused else searchlight.light_x(), T.GROUND_Y) - eye()).normalized() * 2.5
 	draw_circle(middle + aim.round(), 3.5, Color("f0ffe0") if awake else Color("6fae5c"))
 
 

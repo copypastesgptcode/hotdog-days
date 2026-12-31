@@ -10,7 +10,7 @@ const BARK_REST := 4.0    # at least this long between barks over the dead
 const MIX := {
 	call = [-3.0, 0.03], call_far = [-6.0, 0.05], barks = [-4.0, 0.06], bark = [-5.0, 0.08], bark_far = [-10.0, 0.14], footfall = [-13.0, 0.12],
 	slam = [-2.0, 0.05], rear_up = [-9.0, 0.06], snatch = [-11.0, 0.12], splat = [-5.0, 0.12],
-	caught = [-7.0, 0.1], spill = [-7.0, 0.05], step = [-17.0, 0.15],
+	ding = [-10.0, 0.0], caught = [-7.0, 0.1], spill = [-7.0, 0.05], step = [-17.0, 0.15],
 }
 
 var sounds := {}
@@ -18,6 +18,8 @@ var voices: Array[AudioStreamPlayer2D] = []
 var next_voice := 0
 var wind := AudioStreamPlayer.new()
 var wheels := AudioStreamPlayer.new()
+var birds := AudioStreamPlayer.new()
+var calm := 0.0          # 1 on a sunny afternoon: birds instead of wind
 var hush := 0.0          # the street goes quiet for a moment after someone dies
 var last_frame := -1
 var played := {}         # how many times each sound has been used, for tests
@@ -42,6 +44,7 @@ func _ready() -> void:
 		voices.append(voice)
 	_loop(wind, "wind", -15.0)
 	_loop(wheels, "wheels", -80.0)
+	_loop(birds, "birds", -80.0)
 
 
 func _loop(player: AudioStreamPlayer, key: String, volume: float) -> void:
@@ -101,7 +104,8 @@ func _physics_process(delta: float) -> void:
 			else:
 				play("bark_far", herd.walker_x(bark.who))
 				herd.answer(bark.who)
-	wind.volume_db = move_toward(wind.volume_db, -34.0 if hush > 0.0 else -15.0, (90.0 if hush > 0.0 else 16.0) * delta)
+	wind.volume_db = move_toward(wind.volume_db, -34.0 if hush > 0.0 else lerpf(-15.0, -40.0, calm), (90.0 if hush > 0.0 else 16.0) * delta)
+	birds.volume_db = linear_to_db(maxf(calm, 0.0001)) - 14.0
 	var roll := absf(cart.velocity) / T.CART_MAX_SPEED
 	wheels.volume_db = lerpf(-46.0, -17.0, sqrt(roll)) if roll > 0.02 else -80.0
 	wheels.pitch_scale = 0.7 + 0.45 * roll

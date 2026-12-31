@@ -27,7 +27,7 @@ Avoid the searchlight → the machine grabs someone → run and catch, or splat 
 
 ## Opening (short, skippable)
 
-Close on the vendor selling someone a hotdog → a splat → whale-call pulses → pull back to reveal the machine → the vendor grabs his cart → play begins.
+It pretends to be a gentle hotdog-selling game: close up, sunny afternoon, birdsong, a $0 counter. You walk the cart right into town, and the sun sets as you go → you sell a hotdog → a body hits the pavement → whale-call pulses → three legs slam down → pull back to reveal the machine → play begins on the same spot.
 
 ## Ending
 

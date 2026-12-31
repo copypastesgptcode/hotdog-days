@@ -92,3 +92,24 @@ const STRIKE_LOCK := 0.63          # stops following you
 const STRIKE_FALL := 0.82          # leg starts down
 const STRIKE_LAND := 0.95
 const STRIKE_HALF_W := 50.0
+
+# Opening. The street runs on to the left of the screen, x from -1280 to 0.
+const WALK_START := -1090.0
+const STROLL_SPEED := 100.0        # no hurry, it is a lovely afternoon
+const SUNSET_FROM := -930.0        # where the cart is when the light starts to go
+const SUNSET_TO := 120.0
+const DUSK_TINT := Color(0.60, 0.47, 0.46)
+const OPENING_ZOOM := 2.0
+const OPENING_LAMPS := [-1000.0, -776.0, -536.0, -324.0]
+# Seconds after the cart reaches its spot
+const SALE_ASK := 0.6
+const SALE_TOSS := 1.3
+const SALE_CAUGHT := 1.85
+const SALE_EAT := 2.5
+const BODY_FALLS := 4.3
+const BODY_LANDS := 4.6
+const CALL_AT := 5.9
+const LEGS_AT := [7.0, 7.5, 7.85]
+const PULL_BACK_FROM := 7.1
+const PULL_BACK_TO := 10.2
+const PLAY_AT := 11.6

@@ -237,6 +237,15 @@ def step():
     return fade(band(noise(s), 160, 1300) * np.exp(-55 * t(s)) + 0.5 * np.sin(2 * np.pi * 95 * t(s)) * np.exp(-60 * t(s)), 0.001, 0.01)
 
 
+def ding():
+    """A sale."""
+    out = np.zeros(1)
+    for at, f in [(0, 1319), (0.09, 1760)]:
+        s = 0.7
+        out = add(out, fade(tone(np.full(int(SR * s), float(f)), [1, 0.15, 0.3]) * np.exp(-7 * t(s)), 0.002, 0.05), at)
+    return out
+
+
 # --- Loops: made on a circle, so the end meets the start --------------------
 
 def circular(sec, low, high):
@@ -253,6 +262,22 @@ def wind():
     h = circular(s, 480, 640) * howl
     h /= np.std(h)
     return x + 0.22 * h + 0.28 * drone
+
+
+def birds():
+    s = 9.0
+    x = 0.02 * circular(s, 300, 2500)
+    for who, base in enumerate([3100, 4200, 2500, 3600]):     # four birds, each with its own phrase
+        at = 0.3 + who * 0.7
+        while at < s - 1.0:
+            for k in range(rng.integers(2, 6)):
+                d = 0.05 + 0.05 * rng.random()
+                f = curve([(0, base * 1.2), (d * 0.5, base * (0.85 + 0.1 * who % 2)), (d, base * 1.1)], d)
+                chirp = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t(d) / d) ** 2
+                i = int(SR * (at + k * (0.1 + 0.02 * who)))
+                x[i:i + len(chirp)] += chirp * [0.5, 0.25, 0.4, 0.2][who]
+            at += 1.6 + 1.8 * rng.random()
+    return x
 
 
 def wheels():
@@ -281,6 +306,8 @@ SOUNDS = {
     "spill": (lambda: spill(), 0.7),
     "step": (lambda: step(), 0.5),
     "wind": (lambda: wind(), 0.5),
+    "ding": (lambda: ding(), 0.5),
+    "birds": (lambda: birds(), 0.5),
     "wheels": (lambda: wheels(), 0.45),
 }
 

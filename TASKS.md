@@ -31,7 +31,7 @@ One at a time, in order. Each ends with something to play or look at. If time ru
 
 ## 4. Opening and ending
 
-- [ ] Hotdog opening with pull-back, skippable
+- [x] Opening: sunny walk into town, sunset, hotdog sale, pull-back, skippable
 - [ ] Simple ending: horns answer, skyline silhouettes, score
 
 **Checkpoint: this is the complete game.** Export a test build here, before any extras.
