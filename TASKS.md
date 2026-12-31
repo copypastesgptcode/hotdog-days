@@ -24,7 +24,7 @@ One at a time, in order. Each ends with something to play or look at. If time ru
 
 ## 3. The world
 
-- [ ] Street, apartment buildings and dusk sky
+- [x] Street, apartment buildings and dusk sky
 - [x] Residents: flailing, bouncing, running to safety
 - [x] Sounds: whale call, excited seal barks when it finds you, thud, catch, footsteps, cart wheels, wind
 

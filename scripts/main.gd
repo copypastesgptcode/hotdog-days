@@ -1,6 +1,8 @@
 extends Node2D
 
 const T := preload("res://scripts/tuning.gd")
+const STREET := preload("res://art/street.png")
+const WINDOWS := preload("res://art/windows.png")
 
 var time_left := T.ROUND_TIME
 var lit_windows := []
@@ -91,24 +93,13 @@ func lost() -> int:
 	return $Thrower.lost
 
 
-## Placeholder scenery until the real street is drawn.
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 640, 360), Color("c9783c"))
-	for alley in T.ALLEYS:
-		var wide: float = alley.y - alley.x
-		draw_rect(Rect2(alley.x, T.GROUND_Y - 190, wide, 190), Color("33232a"))
-		draw_rect(Rect2(alley.x + 14, T.GROUND_Y - 170, wide - 28, 170), Color("231820"))
-	for building in T.BUILDINGS:
-		draw_rect(Rect2(building.x, T.GROUND_Y - T.STOREY * 3.0, building.y - building.x, T.STOREY * 3.0), Color("5e3f3a"))
-		for storey in [1, 2]:
-			draw_rect(Rect2(building.x, T.GROUND_Y - T.STOREY * storey, building.y - building.x, 2), Color("4b3231"))
-	for window in $Thrower.windows():
-		var frame := Rect2(window - T.WINDOW_SIZE / 2.0, T.WINDOW_SIZE)
-		draw_rect(frame, Color("2c2029"))
-		if window in lit_windows:
-			draw_rect(frame.grow(-2), Color("ffe08a"))
-		elif $Thrower.broken.has(window):
-			draw_line(frame.position + Vector2(4, 4), frame.end - Vector2(6, 14), Color("8f7a70"), 1.0)
-			draw_line(frame.position + Vector2(18, 3), frame.position + Vector2(8, 24), Color("8f7a70"), 1.0)
-	draw_rect(Rect2(0, T.GROUND_Y, 640, 18), Color("6f5751"))
-	draw_rect(Rect2(0, T.GROUND_Y + 18, 640, 10), Color("33262a"))
+	draw_texture(STREET, Vector2.ZERO)
+	var windows: Array[Vector2] = $Thrower.windows()
+	for i in windows.size():
+		var kind := i * 5 % 3   # curtain, blind or plain
+		if windows[i] in lit_windows:
+			kind = 3
+		elif $Thrower.broken.has(windows[i]):
+			kind = 4
+		draw_texture_rect_region(WINDOWS, Rect2(windows[i] - T.WINDOW_SIZE / 2.0 - Vector2(4, 4), Vector2(32, 48)), Rect2(kind * 32, 0, 32, 48))
