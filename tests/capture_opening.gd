@@ -12,6 +12,11 @@ func _initialize() -> void:
 	for i in times.max() + 1:
 		if i == 90:
 			Input.action_press("push_right")
+		if current_scene.get_child(0).opening and current_scene.get_child(0).opening.can_sell() and i % 50 == 49:
+			var key := InputEventKey.new()
+			key.physical_keycode = KEY_SPACE
+			key.pressed = true
+			Input.parse_input_event(key)
 		await process_frame
 		if i in times:
 			await RenderingServer.frame_post_draw

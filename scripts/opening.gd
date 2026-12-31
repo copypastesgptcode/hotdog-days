@@ -1,5 +1,5 @@
 extends Node2D
-## A sunny game about selling hotdogs. You stroll into town, the sun goes down,
+## Hotdog Days: a sunny game about selling hotdogs. You stroll into town, the sun goes down,
 ## you make a sale, and then it stops being that game.
 
 signal finished
@@ -12,6 +12,7 @@ const SKY_DAY := preload("res://art/sky_day.png")
 const SKY_DUSK := preload("res://art/sky_dusk.png")
 const CLOUDS := preload("res://art/clouds.png")
 const CUSTOMER := preload("res://art/customer.png")
+const REGULAR := preload("res://art/regular.png")
 const PASSERBY := preload("res://art/resident_2.png")
 const HOTDOG := preload("res://art/hotdog.png")
 const CREAM := Color("fbf1d9")
@@ -21,7 +22,10 @@ const INK := Color("1b131d")
 const SPOT := T.SCREEN_W / 2.0       # where the cart stops, and where play starts
 const CUSTOMER_X := SPOT + 50.0
 const BODY_X := SPOT + 106.0
-const HAND := Vector2(SPOT - T.PUSHER_OFFSET + 17.0, T.GROUND_Y - 49.0)
+const TITLE := "HOTDOG DAYS"
+const REACH := 50.0                  # how far from the cart a customer stands
+
+enum Regular { COMING, WAITING, SERVED, LEAVING }
 
 var cart: Node2D
 var machine: Node2D
@@ -39,6 +43,10 @@ var idle := 0.0
 var customer_x := CUSTOMER_X
 var customer_frame := 0
 var customer_way := -1.0
+var regular := Regular.COMING
+var regular_x := T.REGULAR_FROM
+var regular_time := 0.0              # seconds since they were served
+var takings := 0
 var shake := 0.0
 var legs_down := 0
 var done := false
@@ -65,6 +73,7 @@ func _ready() -> void:
 	machine.visible = false
 	herd.visible = false
 	sound.calm = 1.0
+	sound.start_tune()
 	_aim_camera(0.0)
 	camera.make_current()
 
@@ -90,15 +99,36 @@ func finish() -> void:
 	ash.modulate.a = 1.0
 	scenery.self_modulate = Color.WHITE
 	sound.calm = 0.0
+	sound.stop_tune()
 	camera.enabled = false
 	finished.emit()
 	queue_free()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and event.physical_keycode in [KEY_SPACE, KEY_ENTER, KEY_ESCAPE]:
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	if event.physical_keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		finish()
+	elif event.physical_keycode == KEY_SPACE and can_sell():
+		if scene_time < 0.0:
+			regular = Regular.SERVED
+			regular_time = 0.0
+		else:
+			scene_time = T.SALE_TOSS - 0.25
+
+
+## Somebody is standing there with their hand out.
+func can_sell() -> bool:
+	if absf(cart.velocity) > 1.0 or cart.swapping_sides():
+		return false
+	return regular == Regular.WAITING or scene_time == T.SALE_ASK
+
+
+func _sold(x: float) -> void:
+	takings += 2
+	sound.play("ding", x)
 
 
 func _physics_process(delta: float) -> void:
@@ -113,6 +143,8 @@ func _physics_process(delta: float) -> void:
 	sound.calm = 1.0 - smoothstep(0.45, 1.0, sunset)
 	ash.modulate.a = smoothstep(0.7, 1.0, sunset)
 	scenery.self_modulate = Color.WHITE.lerp(Color(1.5, 1.4, 1.25), 1.0 - sunset)
+	sound.sour_tune(sunset)
+	_serve_regular(delta)
 	if scene_time < 0.0:
 		# Rolls to a stop on its mark by itself
 		if cart.position.x >= SPOT - T.STROLL_SPEED * T.STROLL_SPEED / (2.0 * T.CART_BRAKE):
@@ -131,18 +163,50 @@ func _physics_process(delta: float) -> void:
 		node.queue_redraw()
 
 
+## The first customer walks up, and stands in your way until you sell to them.
+func _serve_regular(delta: float) -> void:
+	match regular:
+		Regular.COMING:
+			if walked > 40.0:
+				regular_x -= T.REGULAR_SPEED * delta
+			if regular_x - cart.position.x < REACH + 16.0:
+				cart.can_push = false
+				cart.facing = 1.0
+			if regular_x - cart.position.x <= REACH:
+				regular_x = cart.position.x + REACH
+				regular = Regular.WAITING
+		Regular.WAITING:
+			regular_x = cart.position.x + REACH
+		Regular.SERVED:
+			var was := regular_time
+			regular_time += delta
+			cart.act = cart.TOSS if regular_time < 0.6 else -1
+			if was < 0.8 and regular_time >= 0.8:
+				_sold(cart.position.x)
+				cart.can_push = true
+			if regular_time > 2.0:
+				regular = Regular.LEAVING
+		Regular.LEAVING:
+			regular_time += delta
+			regular_x -= T.REGULAR_SPEED * delta
+
+
 func _play(delta: float) -> void:
 	var was := scene_time
-	scene_time += delta
+	if scene_time <= T.SALE_ASK:
+		scene_time = minf(scene_time + delta, T.SALE_ASK)      # they can wait all day
+	else:
+		scene_time += delta
 	var now := func(at: float) -> bool: return was < at and scene_time >= at
 	cart.act = -1
 	if scene_time > T.SALE_TOSS - 0.25 and scene_time < T.SALE_TOSS + 0.35:
 		cart.act = cart.TOSS
 	if now.call(T.SALE_CAUGHT):
-		sound.play("ding", SPOT)
+		_sold(SPOT)
 	if now.call(T.BODY_LANDS):
 		street.splat(BODY_X)
 		sound.play("splat", BODY_X)
+		sound.stop_tune()
 		sound.hush = 1.2
 		shake = 3.0
 	if scene_time > T.CALL_AT + 0.35:
@@ -261,18 +325,12 @@ func _hotdog(at: Vector2, turn: float) -> void:
 
 
 func _draw_people() -> void:
-	# Somebody out for a jog, going the other way
-	var jogger := -640.0 - maxf(0.0, walked - 180.0) * 0.75 - maxf(0.0, clock - 3.0) * 12.0
-	if walked > 120.0 and jogger > -1330.0:
-		_person(PASSERBY, jogger, 4 + int(absf(jogger) / T.RUN_CYCLE_PX * 8.0) % 8, -1.0)
+	_draw_regular()
 	_person(CUSTOMER, customer_x, customer_frame, customer_way)
 	var s := scene_time
 	var hand := Vector2(customer_x + customer_way * 18.0, T.GROUND_Y - 35.0)
-	if s > T.SALE_TOSS - 0.25 and s < T.SALE_TOSS:
-		_hotdog(HAND, 0.0)
-	elif s >= T.SALE_TOSS and s < T.SALE_CAUGHT:
-		var t := (s - T.SALE_TOSS) / (T.SALE_CAUGHT - T.SALE_TOSS)
-		_hotdog(HAND.lerp(hand, t) - Vector2(0, 58.0 * t * (1.0 - t) * 2.0), t * TAU)
+	if s > T.SALE_TOSS - 0.25 and s < T.SALE_CAUGHT:
+		_toss(s - T.SALE_TOSS + 0.25, hand)
 	elif s >= T.SALE_CAUGHT and s < T.SALE_EAT:
 		_hotdog(hand, 0.0)
 	elif s >= T.SALE_EAT and s < T.BODY_LANDS + 0.35:
@@ -286,9 +344,44 @@ func _draw_people() -> void:
 		people.draw_set_transform(Vector2(BODY_X, lerpf(130.0, T.GROUND_Y - 8.0, t)), 2.4 + t * 1.5)
 		people.draw_texture_rect_region(PASSERBY, Rect2(-26, -31, 60, 60), Rect2(int(clock * 14.0) % 4 * 60, 0, 60, 60))
 		people.draw_set_transform(Vector2.ZERO)
-	if s >= T.SALE_CAUGHT and s < T.SALE_CAUGHT + 1.3:
-		var rise := s - T.SALE_CAUGHT
-		Text.draw(people, "+$2", Vector2(SPOT, T.GROUND_Y - 92.0 - 16.0 * rise), 1, MUSTARD, 0.5)
+	_plus(s - T.SALE_CAUGHT)
+
+
+func _draw_regular() -> void:
+	var frame := 1
+	var way := -1.0
+	match regular:
+		Regular.COMING:
+			frame = 13 + int(absf(regular_x) / 44.0 * 8.0) % 8 if walked > 40.0 else 0
+		Regular.SERVED:
+			frame = 1 if regular_time < 1.2 else 2 + int(regular_time * 3.5) % 2
+		Regular.LEAVING:
+			frame = 13 + int(absf(regular_x) / 44.0 * 8.0) % 8
+			if regular_x < _view_left() - 40.0:
+				return
+	_person(REGULAR, regular_x, frame, way)
+	if regular == Regular.SERVED:
+		var hand := Vector2(regular_x - 18.0, T.GROUND_Y - 35.0)
+		if regular_time < 0.8:
+			_toss(regular_time, hand)
+		elif regular_time < 1.2:
+			_hotdog(hand, 0.0)
+		else:
+			_hotdog(Vector2(regular_x - 11.0, T.GROUND_Y - (42.0 if frame == 2 else 38.0)), 0.0)
+	if regular >= Regular.SERVED:
+		_plus(regular_time - 0.8)
+
+
+## Held up for a quarter of a second, then over the counter and into the hand.
+func _toss(time: float, hand: Vector2) -> void:
+	var from := Vector2(cart.position.x - T.PUSHER_OFFSET + 17.0, T.GROUND_Y - 49.0)
+	var t := clampf((time - 0.25) / 0.55, 0.0, 1.0)
+	_hotdog(from.lerp(hand, t) - Vector2(0, 116.0 * t * (1.0 - t)), t * TAU)
+
+
+func _plus(age: float) -> void:
+	if age >= 0.0 and age < 1.3:
+		Text.draw(people, "+$2", Vector2(cart.position.x, T.GROUND_Y - 98.0 - 16.0 * age), 2, MUSTARD, 0.5)
 
 
 func _draw_words() -> void:
@@ -297,12 +390,38 @@ func _draw_words() -> void:
 		words.draw_set_transform(Vector2(24, 22), 0.0, Vector2(1.5, 1.5))
 		words.draw_texture(HOTDOG, Vector2(-10, -6))
 		words.draw_set_transform(Vector2.ZERO)
-		Text.draw(words, "$2" if scene_time >= T.SALE_CAUGHT else "$0", Vector2(46, 15), 2, CREAM)
+		Text.draw(words, "$%d" % takings, Vector2(46, 15), 2, CREAM)
 	var fade := smoothstep(0.4, 1.0, clock)
-	if scene_time < 0.0 and fade > 0.0 and (walked < 90.0 or idle > 3.0):
-		_draw_keys(Vector2(320, 72))
+	_draw_title()
+	if can_sell():
+		_draw_space(Vector2(320, 84))
+	elif cart.can_push and scene_time < 0.0 and fade > 0.0 and (walked < 60.0 or idle > 3.0):
+		_draw_keys(Vector2(320, 84))
 	if scene_time < T.PULL_BACK_FROM:
-		Text.draw(words, "SPACE TO SKIP", Vector2(628, 345), 1, Color(CREAM, 0.8), 1.0)
+		Text.draw(words, "ESC TO SKIP", Vector2(628, 345), 1, Color(CREAM, 0.8), 1.0)
+
+
+## Big bouncy letters, which hop off the top once you set out.
+func _draw_title() -> void:
+	var away := maxf(0.0, walked - 25.0) * 1.6
+	if away > 90.0:
+		return
+	var left := 320.0 - Text.width(TITLE, 5) / 2.0
+	for i in TITLE.length():
+		var drop := 1.0 - pow(1.0 - clampf(clock * 2.0 - i * 0.09, 0.0, 1.0), 3.0)
+		var at := Vector2(left + i * 30.0, 24.0 - 80.0 * (1.0 - drop) - away + roundf(2.5 * sin(clock * 5.0 - i * 0.6)))
+		for side in [Vector2(-3, 0), Vector2(3, 0), Vector2(0, -3), Vector2(0, 3), Vector2(3, 5)]:
+			Text.draw(words, TITLE[i], at + side, 5, INK)
+		Text.draw(words, TITLE[i], at, 5, MUSTARD if i % 2 == 0 else CREAM)
+
+
+func _draw_space(at: Vector2) -> void:
+	var down := 2.0 if fmod(clock, 0.8) > 0.5 else 0.0
+	words.draw_rect(Rect2(at.x - 56, at.y - 2 + down, 112, 32 - down), INK)
+	words.draw_rect(Rect2(at.x - 54, at.y + 22, 108, 6), Color("946420"))
+	words.draw_rect(Rect2(at.x - 54, at.y + down, 108, 24), MUSTARD)
+	Text.draw(words, "SPACE", at + Vector2(0, 5 + down), 2, CREAM, 0.5)
+	Text.draw(words, "SELL A HOTDOG", at + Vector2(0, 40), 2, CREAM, 0.5)
 
 
 func _draw_keys(at: Vector2) -> void:

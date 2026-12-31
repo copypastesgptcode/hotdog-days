@@ -86,7 +86,7 @@ func _draw_smoke() -> void:
 		if solid > 0.0:
 			smoke.draw_rect(Rect2(0, 0, 640, 360), Color(SMOKE[1], solid))
 	if clock < T.RESULT_DELAY:
-		Text.draw(smoke, "SPACE TO SKIP", Vector2(628, 345), 1, Color(CREAM, 0.8), 1.0)
+		Text.draw(smoke, "ESC TO SKIP", Vector2(628, 345), 1, Color(CREAM, 0.8), 1.0)
 
 
 func _draw_tags() -> void:

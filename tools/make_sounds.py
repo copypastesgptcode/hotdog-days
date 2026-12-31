@@ -280,6 +280,69 @@ def birds():
     return x
 
 
+# The tune for the game this pretends to be. One line per bar, eight half-beats:
+# a note, "-" to hold it, "." to rest.
+TUNE = """
+C  E5 G5 - E5 C5 - D5 E5
+Am A4 C5 - E5 - D5 C5 -
+F  F5 - A5 F5 E5 - C5 -
+G  D5 - B4 D5 G5 - - .
+C  E5 G5 - E5 C6 - B5 G5
+Am A5 - E5 - C5 D5 E5 -
+F  F5 E5 D5 C5 A4 - C5 -
+G  B4 D5 G5 F5 D5 - - .
+F  A5 - - F5 A5 - C6 -
+G  B5 - - G5 D5 - G5 -
+Em G5 - E5 - B4 E5 G5 -
+Am A5 G5 E5 C5 A4 - - .
+F  F5 - A5 - C6 - A5 F5
+G  G5 - B5 - D6 - B5 G5
+C  C6 - G5 E5 C5 E5 G5 -
+C  C6 - C6 - C6 - - .
+"""
+CHORDS = {"C": [48, 64, 67, 72], "Am": [45, 64, 69, 72], "F": [41, 65, 69, 72], "G": [43, 62, 67, 71], "Em": [40, 64, 67, 71]}
+
+
+def tune():
+    half = 60 / 138 / 2
+    bars = [line.split() for line in TUNE.strip().splitlines()]
+    out = np.zeros(int(round(len(bars) * 8 * half * SR)))
+    hz = lambda m: 440 * 2 ** ((m - 69) / 12)
+    midi = lambda n: {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}[n[0]] + 12 * int(n[1]) + 12
+    pulse = lambda duty: [np.sin(np.pi * n * duty) / n for n in range(1, 24)]
+
+    def put(at, x, gain):
+        i = int(at * half * SR)
+        x = x[:len(out) - i]
+        out[i:i + len(x)] += x * gain
+
+    def blip(m, sec, duty, decay, wobble=0.0):
+        f = hz(m) * (1 + wobble * np.sin(2 * np.pi * 6 * t(sec)) * np.clip(t(sec) * 5 - 0.6, 0, 1))
+        return fade(tone(np.broadcast_to(f, t(sec).shape), pulse(duty)) * np.exp(-decay * t(sec)), 0.003, 0.012)
+
+    for b, (chord, *notes) in enumerate(bars):
+        for k, n in enumerate(notes):
+            at = b * 8 + k
+            if n not in "-.":
+                hold = 1
+                while k + hold < 8 and notes[k + hold] == "-":
+                    hold += 1
+                put(at, blip(midi(n), hold * half * 0.94, 0.25, 1.6, 0.006), 0.42)
+            root, *upper = CHORDS[chord]
+            bass = root + (0 if k % 4 == 0 else 12 if k % 2 else 7)
+            s = half * 0.8
+            put(at, fade(2 * np.abs(2 * ((hz(bass) * t(s)) % 1) - 1) - 1, 0.003, 0.02), 0.42)
+            for j in range(2):      # quick broken chords underneath
+                put(at + j * 0.5, blip(upper[(k * 2 + j) % 3], half * 0.45, 0.125, 9), 0.17)
+            s = 0.05 if k % 2 else 0.03
+            put(at, noise(s) * np.exp(-90 * t(s)), 0.08)
+            if k in (2, 6):
+                put(at, band(noise(0.12), 900, 7000) * np.exp(-32 * t(0.12)), 0.4)
+            if k in (0, 3, 4):
+                put(at, fade(np.sin(2 * np.pi * np.cumsum(curve([(0, 190), (0.05, 60), (0.12, 45)], 0.12)) / SR) * np.exp(-18 * t(0.12))), 0.6)
+    return digitise(np.tanh(1.1 * out), 22050, 6)
+
+
 def wheels():
     s = 1.0
     x = circular(s, 120, 900)
@@ -308,6 +371,7 @@ SOUNDS = {
     "wind": (lambda: wind(), 0.5),
     "ding": (lambda: ding(), 0.5),
     "birds": (lambda: birds(), 0.5),
+    "tune": (lambda: tune(), 0.6),
     "wheels": (lambda: wheels(), 0.45),
 }
 

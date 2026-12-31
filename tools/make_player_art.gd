@@ -27,6 +27,7 @@ const RESIDENTS := [
 ]
 
 const CUSTOMER := {top = MUSTARD, legs = SLATE, shoes = CREAM, skin = TAN, hair = Color("1d1519"), girth = 5.2, bare = true, robe = false, vendor = false}
+const REGULAR := {top = LILAC, legs = BROWN, shoes = BOOT, skin = SKIN, hair = Color("6a4030"), girth = 5.6, bare = true, robe = false, vendor = false}
 
 var look: Dictionary = VENDOR
 
@@ -46,14 +47,17 @@ func _initialize() -> void:
 	frames.append(person(toss_pose()))
 	frames.append(person(look_up_pose()))
 	save_strip(frames, "res://art/player.png")
-	look = CUSTOMER
-	var buyer: Array[Image] = []
-	for hand in [Vector2(3, -21), Vector2(17, -33), Vector2(10, -41), Vector2(12, -36)]:   # stand, reach, bite, chew
-		buyer.append(person(stand_pose(hand)))
-	buyer.append(person(look_up_pose()))
-	for i in 8:
-		buyer.append(person(run_pose(i / 8.0, false)))
-	save_strip(buyer, "res://art/customer.png")
+	for buyer in [[CUSTOMER, "customer"], [REGULAR, "regular"]]:
+		look = buyer[0]
+		var strip: Array[Image] = []
+		for hand in [Vector2(3, -21), Vector2(17, -33), Vector2(10, -41), Vector2(12, -36)]:   # stand, reach, bite, chew
+			strip.append(person(stand_pose(hand)))
+		strip.append(person(look_up_pose()))
+		for i in 8:
+			strip.append(person(run_pose(i / 8.0, false)))
+		for i in 8:
+			strip.append(person(walk_pose(i / 8.0)))
+		save_strip(strip, "res://art/%s.png" % buyer[1])
 	for n in RESIDENTS.size():
 		look = RESIDENTS[n]
 		var strip: Array[Image] = []
@@ -110,6 +114,19 @@ func idle_pose(i: int) -> Dictionary:
 		near_hand = Vector2(17, -27), far_hand = Vector2(17, -28),
 		flap = 0.5, wave = i * PI / 2.0,
 	}
+
+
+func walk_pose(phase: float) -> Dictionary:
+	var a := phase * TAU
+	var pose := idle_pose(0)
+	pose.hip = Vector2(-1, -22.3 + 0.6 * cos(a * 2.0))
+	pose.shoulder = pose.hip + Vector2(2, -15.5)
+	pose.head = pose.shoulder + Vector2(1, -6)
+	pose.near_foot = Vector2(-1.0 + 7.5 * cos(a), -3.0 - 3.5 * maxf(0.0, -sin(a)))
+	pose.far_foot = Vector2(-1.0 - 7.5 * cos(a), -3.0 - 3.5 * maxf(0.0, sin(a)))
+	pose.near_hand = pose.shoulder + Vector2(1.0 - 5.0 * cos(a), 16)
+	pose.far_hand = pose.shoulder + Vector2(1.0 + 5.0 * cos(a), 16)
+	return pose
 
 
 func stand_pose(hand: Vector2) -> Dictionary:

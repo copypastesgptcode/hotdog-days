@@ -58,20 +58,40 @@ func _initialize() -> void:
 	var last := 0.0
 	var dims := true
 	var walk := 0.0
-	while main.opening.scene_time < 0.0 and walk < 40.0:
+	var opening: Node = main.opening
+	var sound: Node = main.get_node("Sound")
+	check(sound.music.playing, "the tune is playing")
+	while not opening.can_sell() and walk < 20.0:
 		await physics_frame
 		walk += 1.0 / 60.0
-		dims = dims and main.opening.sunset >= last
-		last = main.opening.sunset
+	check(opening.scene_time < 0.0 and opening.sunset < 0.1, "the first customer stops you in the sunshine, after %.1f seconds" % walk)
+	var held: float = main.get_node("Cart").position.x
+	await frames(120)
+	check(main.get_node("Cart").position.x == held and opening.takings == 0, "they wait until you sell to them")
+	press(KEY_SPACE)
+	press(KEY_SPACE)
+	await frames(70)
+	check(opening.takings == 2 and main.get_node("Cart").position.x > held, "space sells one hotdog, and you can walk on")
+	while opening.scene_time < 0.0 and walk < 60.0:
+		await physics_frame
+		walk += 1.0 / 60.0
+		dims = dims and opening.sunset >= last
+		last = opening.sunset
 	check(dims and last == 1.0, "the sun goes down as you walk")
 	check(walk > 8.0 and walk < 20.0, "the walk takes %.1f seconds" % walk)
 	Input.action_release("push_right")
+	await frames(300)
+	check(main.opening != null and opening.can_sell() and opening.takings == 2, "the second customer waits too")
+	press(KEY_SPACE)
 	var length := 0.0
 	while main.opening != null and length < 30.0:
 		await physics_frame
 		length += 1.0 / 60.0
+		if length < 2.0:
+			last = opening.takings
 	var played: Dictionary = main.get_node("Sound").played
-	check(played.get("splat", 0) == 1 and played.get("call", 0) == 1 and played.get("ding", 0) == 1, "sale, splat, then the call")
+	check(played.get("splat", 0) == 1 and played.get("call", 0) == 1 and played.get("ding", 0) == 2 and last == 4.0, "second sale, splat, then the call")
+	check(not sound.music.playing, "the tune has stopped")
 	check(main.get_node("Street").splats == 1 and main.lost() == 0, "the first splat stays, and is not counted against you")
 	check(ready_to_play(), "a normal round follows (%.1f seconds after the walk)" % length)
 	await frames(120)
@@ -83,9 +103,12 @@ func _initialize() -> void:
 	for at in [0.0, 5.0, 14.5, 19.0, 21.5, 24.0]:
 		await launch()
 		Input.action_press("push_right")
-		await frames(int(at * 60.0))
+		for i in int(at * 60.0):
+			await physics_frame
+			if game().opening.can_sell():
+				press(KEY_SPACE)
 		Input.action_release("push_right")
-		press(KEY_SPACE)
+		press(KEY_ESCAPE)
 		await frames(2)
 		check(ready_to_play(), "skipping after %.1f seconds goes to a round" % at)
 	await launch()

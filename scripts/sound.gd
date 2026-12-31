@@ -19,6 +19,7 @@ var next_voice := 0
 var wind := AudioStreamPlayer.new()
 var wheels := AudioStreamPlayer.new()
 var birds := AudioStreamPlayer.new()
+var music := AudioStreamPlayer.new()
 var calm := 0.0          # 1 on a sunny afternoon: birds instead of wind
 var hush := 0.0          # the street goes quiet for a moment after someone dies
 var last_frame := -1
@@ -56,6 +57,20 @@ func _loop(player: AudioStreamPlayer, key: String, volume: float) -> void:
 	player.volume_db = volume
 	add_child(player)
 	player.play()
+
+
+## The jolly tune. It sours as the light goes, from 0 to 1.
+func start_tune() -> void:
+	_loop(music, "tune", -13.0)
+
+
+func sour_tune(amount: float) -> void:
+	music.pitch_scale = lerpf(1.0, 0.72, amount * amount)
+	music.volume_db = lerpf(-13.0, -20.0, amount)
+
+
+func stop_tune() -> void:
+	music.stop()
 
 
 func _exit_tree() -> void:
