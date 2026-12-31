@@ -17,7 +17,7 @@ One at a time, in order. Each ends with something to play or look at. If time ru
 
 - [x] Jointed body and three legs with the hitching walk
 - [x] Crouches to window height, grabs and throws
-- [ ] Creature redesign: living shell and joints, walks upright, crouches to work
+- [ ] Machine redesign: hinged body, soft joints, walks upright off the top of the screen, crouches to work
 - [ ] Hotdogs and mustard spill when the cart is hit
 - [x] Light shines from its eye, leg strike replaces the light's knockdown
 - [ ] Tune the pacing over the 60 seconds (moved from section 1, so it covers the real machine)
@@ -26,7 +26,7 @@ One at a time, in order. Each ends with something to play or look at. If time ru
 
 - [ ] Street, apartment buildings and dusk sky
 - [ ] Residents: flailing, bouncing, running to safety
-- [ ] Sounds: call, thud, catch, footsteps, cart wheels, wind
+- [ ] Sounds: whale call, excited seal barks when it finds you, thud, catch, footsteps, cart wheels, wind
 
 ## 4. Opening and ending
 

@@ -1,22 +1,29 @@
 extends Node2D
-## The three-legged machine. Walks in jerks, crouches to take people from
-## windows, and stabs at the cart when its light finds it. Position is its body.
+## The three-legged machine-creature. Behaves like a trained hunting animal: walks
+## upright in jerks,
+## crouches to take people from windows, and stabs at the cart when its light
+## finds it. Position is the middle of its body.
 
 signal struck(x: float)
 signal hit_cart
 
 const T := preload("res://scripts/tuning.gd")
 const Victim := preload("res://scripts/victim.gd")
-const HULL := preload("res://art/machine_hull.png")
+const BODY := preload("res://art/machine_body.png")   # rear, then front
 const THIGH := preload("res://art/machine_thigh.png")
 const SHIN := preload("res://art/machine_shin.png")
+const SPIKE := preload("res://art/machine_spike.png")
+const JOINT := preload("res://art/machine_joint.png")
 
-const THIGH_LEN := 140.0
-const SHIN_LEN := 185.0
-const HIPS := [Vector2(-32, 10), Vector2(6, 6), Vector2(32, 10)]   # left, far, right
+const THIGH_LEN := 172.0
+const SHIN_LEN := 172.0
+const SPIKE_LEN := 60.0
+const HIPS := [Vector2(-18, 12), Vector2(6, 8), Vector2(30, 12)]   # left, far, right
+const HINGE := Vector2(-12, 0)   # where the tail section bends
 const FOOT_Y := T.GROUND_Y + 5.0
-const EYE_AT := Vector2(34, 26)
+const EYE_ON_HEAD := Vector2(34, 26)
 const GREEN := Color("7dff5a")
+const INK := Color("1b131d")
 
 var rng := RandomNumberGenerator.new()
 var cart: Node2D
@@ -50,12 +57,18 @@ func _ready() -> void:
 	add_child(front)
 
 
+## 0 when upright, 1 when crouched right down.
+func crouch() -> float:
+	return clampf(inverse_lerp(T.BODY_STAND, T.BODY_CROUCH_LOW, position.y), 0.0, 1.0)
+
+
 func _stance(i: int) -> float:
-	return [-T.STANCE, 14.0, T.STANCE][i]
+	var out := lerpf(T.STANCE_TALL, T.STANCE_LOW, crouch())
+	return [-out, 12.0, out][i]
 
 
 func eye() -> Vector2:
-	return position + twitch + Vector2(EYE_AT.x * face, EYE_AT.y)
+	return position + _body_base() * (_front() * EYE_ON_HEAD)
 
 
 func strike() -> void:
@@ -109,7 +122,7 @@ func _physics_process(delta: float) -> void:
 func _goal() -> Dictionary:
 	if strike_time >= 0.0:
 		var side := signf(position.x - strike_x) if position.x != strike_x else 1.0
-		return {x = strike_x + side * 85.0, y = T.BODY_STAND + 20.0, look = strike_x}
+		return {x = strike_x + side * 85.0, y = T.BODY_ATTACK, look = strike_x}
 	var plan := _reaching()
 	var light_on: bool = searchlight.active()
 	var hunting: bool = light_on and searchlight.sweeps[searchlight.current].quiet
@@ -119,11 +132,11 @@ func _goal() -> Dictionary:
 		var side := 1.0 if plan.window.x < T.SCREEN_W / 2.0 else -1.0
 		var low := T.BODY_CROUCH_LOW if plan.window.y > 160.0 else T.BODY_CROUCH_HIGH
 		var near: bool = plan.time - thrower.clock < T.THROW_WARNING
-		return {x = plan.window.x + side * 80.0, y = low if near else T.BODY_STAND,
+		return {x = plan.window.x + side * 80.0, y = low if near else (T.BODY_SEARCH if light_on else T.BODY_STAND),
 			look = searchlight.light_x() if light_on else plan.window.x}
 	if light_on:
 		var x: float = searchlight.light_x()
-		return {x = T.SCREEN_W / 2.0 + (x - T.SCREEN_W / 2.0) * 0.6, y = T.BODY_STAND, look = x}
+		return {x = T.SCREEN_W / 2.0 + (x - T.SCREEN_W / 2.0) * 0.6, y = T.BODY_SEARCH, look = x}
 	return {x = position.x, y = T.BODY_STAND, look = position.x + face * 50.0}
 
 
@@ -189,7 +202,7 @@ func _strike(delta: float) -> void:
 	strike_time += delta
 	if strike_time < T.STRIKE_LOCK:
 		strike_x = cart.position.x
-	var raised := Vector2(strike_x, T.GROUND_Y - 135.0)
+	var raised := Vector2(strike_x, T.GROUND_Y - 120.0)
 	if strike_time < T.STRIKE_FALL:
 		var rise := smoothstep(0.0, T.STRIKE_LOCK * 0.8, strike_time)
 		feet[strike_leg] = strike_from.lerp(raised, rise) + Vector2(rng.randf_range(-1, 1), 0)
@@ -215,19 +228,54 @@ func _draw() -> void:
 	for plan in thrower.warnings:
 		_draw_grab(plan, at)
 	for release in releases:
-		var home := Vector2(12 * face, 34)
+		var home := Vector2(16 * face, 26)
 		_draw_tentacle(at, (release.at - position).lerp(home, smoothstep(0.0, 0.3, release.age)))
+	_draw_body()
+
+
+func _body_base() -> Transform2D:
 	var turn := signf(face) * maxf(0.35, absf(face))
-	draw_set_transform(at, 0.0, Vector2(turn, 1))
-	draw_texture(HULL, Vector2(-80, -46))
+	return Transform2D(0.0, Vector2(turn, 1), 0.0, (twitch + Vector2(0, sag)).round())
+
+
+## Head and shoulders. Noses downward to work, bobs as it casts about for a
+## scent, and quivers with excitement when it finds you.
+func _front() -> Transform2D:
+	var tilt := 0.24 * crouch() + 0.015 * sin(clock * 2.2)
+	if searchlight.active():
+		tilt += 0.05 * sin(clock * 7.0)
+	if strike_time >= 0.0 and strike_time < T.STRIKE_LOCK:
+		tilt += 0.07 * sin(clock * 48.0)
+	return Transform2D(tilt, Vector2.ZERO)
+
+
+## The tail section hangs from the hinge, tucks under when it crouches, and
+## trails behind when it walks.
+func _rear() -> Transform2D:
+	var bend := -0.62 * crouch() + 0.05 * sin(clock * 2.2 - 1.0) + clampf(speed * signf(face) / 1500.0, -0.16, 0.16)
+	return _front() * Transform2D(bend, HINGE)
+
+
+func _draw_body() -> void:
+	var base := _body_base()
+	# Skin inside the hinge, seen only where the two shells part
+	draw_set_transform_matrix(base * _front())
+	draw_circle(HINGE + Vector2(-3, -3), 23.0, INK)
+	draw_circle(HINGE + Vector2(-3, -3), 22.0, Color("7d6272"))
+	for i in 4:
+		draw_arc(HINGE + Vector2(3, -3), 14.0 + i * 4.0, PI * 0.75, PI * 1.45, 12, Color("503f51"), 1.0)
+	draw_set_transform_matrix(base * _rear())
+	draw_texture_rect_region(BODY, Rect2(Vector2(-80, -46) - HINGE, Vector2(170, 92)), Rect2(0, 0, 170, 92))
+	draw_set_transform_matrix(base * _front())
+	draw_texture_rect_region(BODY, Rect2(-80, -46, 170, 92), Rect2(170, 0, 170, 92))
 	draw_set_transform(Vector2.ZERO)
-	_draw_eye(at)
+	_draw_eye()
 
 
-func _draw_eye(at: Vector2) -> void:
-	var middle := (at + Vector2(EYE_AT.x * face, EYE_AT.y)).round()
+func _draw_eye() -> void:
+	var middle := (eye() - position).round()
 	var awake: bool = searchlight.active()
-	draw_circle(middle, 8.0, Color("1b131d"))
+	draw_circle(middle, 8.0, INK)
 	draw_circle(middle, 6.5, GREEN if awake else Color("3f7a3a"))
 	var aim := Vector2(0, 2)
 	if awake:
@@ -239,7 +287,7 @@ func _draw_grab(plan: Dictionary, at: Vector2) -> void:
 	var left: float = plan.time - thrower.clock
 	if left > T.THROW_WARNING:
 		return
-	var home := position + Vector2(12 * face, 34)
+	var home := position + Vector2(16 * face, 26)
 	var tip: Vector2
 	if left > T.GRAB_AT:
 		tip = home.lerp(plan.window, smoothstep(T.THROW_WARNING, T.GRAB_AT + 0.1, left))
@@ -254,7 +302,7 @@ func _draw_grab(plan: Dictionary, at: Vector2) -> void:
 
 
 func _draw_tentacle(at: Vector2, tip: Vector2) -> void:
-	var start := at + Vector2(12 * face, 22)
+	var start := at + Vector2(16 * face, 16)
 	var bow := Vector2(0, 46.0 + 8.0 * sin(clock * 5.0))
 	var links := 26
 	for layer in 2:
@@ -266,8 +314,13 @@ func _draw_tentacle(at: Vector2, tip: Vector2) -> void:
 				draw_circle(p.round(), r + 1.0, Color("1b131d"))
 			else:
 				draw_circle(p.round(), r, Color("665d68") if i % 3 else Color("9a8c86"))
-	for side in [-1, 1]:
-		draw_line(tip.round(), tip.round() + Vector2(5 * side, 5), Color("c9b094"), 2.0)
+	# Crab pincers
+	var out := (tip - start).normalized()
+	for side in [-1.0, 1.0]:
+		var mid := tip + out.rotated(0.9 * side) * 8.0
+		var end := mid + out.rotated(-0.5 * side) * 8.0
+		draw_polyline(PackedVector2Array([tip, mid, end]), INK, 6.0)
+		draw_polyline(PackedVector2Array([tip, mid, end]), Color("c9b094"), 3.0)
 
 
 func _draw_strike_mark() -> void:
@@ -280,9 +333,18 @@ func _draw_strike_mark() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
+## The tip hangs almost straight down when planted, and curls in when lifted.
+func _ankle(i: int) -> Vector2:
+	var out: float = [-1.0, -signf(face), 1.0][i]
+	var lift := clampf((_rest_y(i) - feet[i].y) / 38.0, 0.0, 1.0)
+	if strike_time >= 0.0 and i == strike_leg:
+		lift = 0.0
+	return feet[i] - Vector2(0, SPIKE_LEN).rotated(out * lerpf(0.12, 0.75, lift))
+
+
 ## How far a leg is being asked to reach, against its full length.
 func stretch(i: int) -> float:
-	return _hip(i).distance_to(feet[i]) / (THIGH_LEN + SHIN_LEN)
+	return _hip(i).distance_to(_ankle(i)) / (THIGH_LEN + SHIN_LEN)
 
 
 func _hip(i: int) -> Vector2:
@@ -291,21 +353,31 @@ func _hip(i: int) -> Vector2:
 
 func _draw_leg(on: Node2D, i: int, tint: Color) -> void:
 	var hip := _hip(i)
+	var ankle := _ankle(i)
 	var foot := feet[i]
 	var long := maxf(1.0, stretch(i) * 1.001)
 	var a := THIGH_LEN * long
 	var b := SHIN_LEN * long
-	var d := maxf(hip.distance_to(foot), b - a + 1.0)
-	var dir := (foot - hip).normalized()
+	var d := maxf(hip.distance_to(ankle), 1.0)
+	var dir := (ankle - hip).normalized()
 	var k := (a * a - b * b + d * d) / (2.0 * d)
 	var h := sqrt(maxf(0.0, a * a - k * k))
-	var bend: float = [-1.0, -signf(face), 1.0][i]
-	var knee := hip + dir * k + Vector2(dir.y, -dir.x) * h * bend
+	var out: float = [-1.0, -signf(face), 1.0][i]
+	var knee := hip + dir * k + Vector2(dir.y, -dir.x) * h * out
 	hip -= position
 	knee -= position
+	ankle -= position
 	foot -= position
-	on.draw_set_transform(knee.round(), (foot - knee).angle() - PI / 2.0, Vector2(1, long))
+	# Soft joints first, then the hard parts overlapping them like armour
+	for at in [hip, knee]:
+		on.draw_set_transform(at.round(), (ankle - hip).angle())
+		on.draw_texture(JOINT, Vector2(-13, -13), tint)
+	on.draw_set_transform(ankle.round(), 0.0, Vector2(0.7, 0.7))
+	on.draw_texture(JOINT, Vector2(-13, -13), tint)
+	on.draw_set_transform(ankle.round(), (foot - ankle).angle() - PI / 2.0, Vector2(1, 1))
+	on.draw_texture(SPIKE, Vector2(-20, -10), tint)
+	on.draw_set_transform(knee.round(), (ankle - knee).angle() - PI / 2.0, Vector2(1, long))
 	on.draw_texture(SHIN, Vector2(-20, -12), tint)
 	on.draw_set_transform(hip.round(), (knee - hip).angle() - PI / 2.0, Vector2(1, long))
-	on.draw_texture(THIGH, Vector2(-17, -12), tint)
+	on.draw_texture(THIGH, Vector2(-22, -12), tint)
 	on.draw_set_transform(Vector2.ZERO)

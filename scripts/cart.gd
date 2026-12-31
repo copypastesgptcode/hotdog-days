@@ -100,6 +100,12 @@ func person_frame() -> int:
 
 func _draw() -> void:
 	var rattle := -1.0 if absf(velocity) > 40.0 and posmod(rolled, 34.0) < 6.0 else 0.0
+	# Knocked up on one wheel, then drops back down as he gets up
+	var tilt := 0.0
+	if down_for > 0.0:
+		tilt = facing * 0.3 * minf(1.0, (T.DOWN_TIME - down_for) * 9.0) * smoothstep(0.0, 0.35, down_for)
+	var pivot := Vector2(17.0 * facing, 0)
+	draw_set_transform(pivot - pivot.rotated(tilt), tilt)
 	# The awning is the top 20 rows, drawn separately so it can give under a catch.
 	draw_texture_rect_region(CART, Rect2(-46, -56 + rattle, 92, 58), Rect2(0, 20, 92, 58))
 	draw_texture_rect_region(CART, Rect2(-46, -76 + rattle + roundf(maxf(dip, collapse * 22.0)), 92, 20), Rect2(0, 0, 92, 20))
@@ -107,6 +113,7 @@ func _draw() -> void:
 	for x in [-17, 17]:
 		draw_texture_rect_region(WHEEL, Rect2(x - 11, -20, 22, 22), Rect2(spoke * 22, 0, 22, 22))
 
+	draw_set_transform(Vector2.ZERO)
 	if down_for > 0.35:
 		# Flat on his back, thrown clear of the handle
 		var slide := 10.0 * minf(1.0, (T.DOWN_TIME - down_for) * 5.0)

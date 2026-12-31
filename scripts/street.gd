@@ -4,12 +4,63 @@ extends Node2D
 const T := preload("res://scripts/tuning.gd")
 const Victim := preload("res://scripts/victim.gd")
 const GRIT := [Color("a38b7c"), Color("85706a"), Color("453539")]
+const MUSTARD := [Color("e8b84e"), Color("f2cf6b"), Color("c8922f")]
+const HOTDOG := preload("res://art/hotdog.png")
 const REDS := [Color("a30f1c"), Color("d01a28"), Color("7a0a16")]
 
 var stains: Array[Dictionary] = []   # rect, color
 var drops: Array[Dictionary] = []    # pos, vel, floor, size, color
+var hotdogs: Array[Dictionary] = []
 var splats := 0
+var front := Node2D.new()   # hotdogs are drawn over the cart
 var thrower: Node2D
+
+
+func _ready() -> void:
+	front.z_index = 4
+	front.draw.connect(_draw_hotdogs)
+	add_child(front)
+
+
+## The cart is hit: hotdogs tumble out and the mustard bursts.
+func spill(x: float) -> void:
+	for i in 7:
+		hotdogs.append({
+			pos = Vector2(x + randf_range(-16, 16), T.GROUND_Y - 40.0), vel = Vector2(randfn(0.0, 80.0), randf_range(-230, -110)),
+			floor = T.GROUND_Y + randf_range(0, 13), turn = randf_range(0, TAU), spin = randf_range(-14, 14), bounces = 2,
+		})
+	for i in 34:
+		drops.append({
+			pos = Vector2(x - 16, T.GROUND_Y - 42.0), vel = Vector2(randfn(-15.0, 60.0), randf_range(-210, -60)),
+			floor = T.GROUND_Y + randf_range(1, 15), size = randi_range(1, 3), color = MUSTARD.pick_random(),
+		})
+	var pool := x + randf_range(-26, 10)
+	for i in 9:
+		var width := roundf(randf_range(5, 14))
+		stains.append({rect = Rect2(roundf(pool + randfn(0.0, 6.0) - width / 2.0), T.GROUND_Y + randi_range(4, 11), width, randi_range(1, 2)), color = MUSTARD.pick_random()})
+
+
+func _roll(delta: float) -> void:
+	for dog in hotdogs:
+		if dog.bounces < 0:
+			continue
+		dog.vel.y += 560.0 * delta
+		dog.pos += dog.vel * delta
+		dog.turn += dog.spin * delta
+		if dog.pos.y >= dog.floor and dog.vel.y > 0.0:
+			dog.pos.y = dog.floor
+			dog.vel = Vector2(dog.vel.x * 0.5, dog.vel.y * -0.4)
+			dog.spin *= 0.5
+			dog.bounces -= 1
+			if dog.bounces < 0:
+				dog.turn = roundf(dog.turn / PI) * PI + randf_range(-0.3, 0.3)   # comes to rest lying flat
+
+
+func _draw_hotdogs() -> void:
+	for dog in hotdogs:
+		front.draw_set_transform(dog.pos.round(), dog.turn)
+		front.draw_texture(HOTDOG, Vector2(-10, -8))
+	front.draw_set_transform(Vector2.ZERO)
 
 
 func splat(x: float) -> void:
@@ -42,6 +93,8 @@ func _stain(rect: Rect2) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_roll(delta)
+	front.queue_redraw()
 	for drop in drops.duplicate():
 		drop.vel.y += 520.0 * delta
 		drop.pos += drop.vel * delta

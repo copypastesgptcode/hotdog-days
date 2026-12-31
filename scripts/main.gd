@@ -37,6 +37,7 @@ func _ready() -> void:
 	$Searchlight.spotted.connect($Thrower.hold_up)
 	$Machine.struck.connect($Street.dust)
 	$Machine.hit_cart.connect($Cart.knock_down)
+	$Machine.hit_cart.connect(func() -> void: $Street.spill($Cart.position.x))
 	$Machine.hit_cart.connect($Thrower.punish)
 	$Street.thrower = $Thrower
 	$Thrower.person_lost.connect($Street.splat)
@@ -99,4 +100,4 @@ func _draw() -> void:
 			draw_line(frame.position + Vector2(4, 4), frame.end - Vector2(6, 14), Color("8f7a70"), 1.0)
 			draw_line(frame.position + Vector2(18, 3), frame.position + Vector2(8, 24), Color("8f7a70"), 1.0)
 	draw_rect(Rect2(0, T.GROUND_Y, 640, 18), Color("6f5751"))
-	draw_rect(Rect2(0, T.GROUND_Y + 18, 640, 20), Color("33262a"))
+	draw_rect(Rect2(0, T.GROUND_Y + 18, 640, 10), Color("33262a"))

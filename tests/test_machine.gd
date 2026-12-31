@@ -46,7 +46,8 @@ func _initialize() -> void:
 			if up == 3:
 				airborne += 1
 			var eye: Vector2 = machine.eye()
-			eye_low = minf(eye_low, eye.y)
+			if main.get_node("Searchlight").moving():   # only has to be in view while the light is on
+				eye_low = minf(eye_low, eye.y)
 			eye_high = maxf(eye_high, eye.y)
 			eye_left = minf(eye_left, eye.x)
 			eye_right = maxf(eye_right, eye.x)
@@ -60,7 +61,7 @@ func _initialize() -> void:
 	check(worst_stretch < 1.12, "legs never stretch far beyond their length (%.2f)" % worst_stretch)
 	check(airborne == 0, "always has a foot on the ground (%d frames without)" % airborne)
 	check(travelled / 6.0 > 1500.0, "keeps moving (%.0f px a round)" % (travelled / 6.0))
-	check(eye_low > 40.0 and eye_high < 200.0, "eye stays between %.0f and %.0f from the top" % [eye_low, eye_high])
+	check(eye_low > 0.0 and eye_high < 225.0, "eye is in view while searching (%.0f to %.0f from the top)" % [eye_low, eye_high])
 	check(eye_left < 180.0 and eye_right > 460.0, "eye roams from %.0f to %.0f across" % [eye_left, eye_right])
 	check(grabs > 60 and far_grabs * 20 < grabs, "%d grabs, %d of them a long reach (longest %.0f px)" % [grabs, far_grabs, furthest_grab])
 	print("RESULT: ", "all passed" if failures == 0 else "%d failed" % failures)

@@ -3,7 +3,7 @@ extends RefCounted
 ## 640 x 360 screen, times in seconds.
 
 const SCREEN_W := 640.0
-const GROUND_Y := 322.0
+const GROUND_Y := 334.0
 
 # Cart
 const CART_MAX_SPEED := 210.0
@@ -67,14 +67,17 @@ const ALLEYS := [Vector2(150, 245), Vector2(395, 490)]
 const HIDE_HALF_W := 27.0      # how close to the middle of an alley counts as hidden
 
 # The machine. Heights are of its body, measured from the top of the screen.
-const BODY_STAND := 52.0
-const BODY_CROUCH_HIGH := 84.0     # taking someone from the top row of windows
-const BODY_CROUCH_LOW := 134.0     # and from the row below
+const BODY_STAND := -42.0          # upright and walking: body above the screen
+const BODY_SEARCH := -10.0         # upright and searching: the eye just shows
+const BODY_CROUCH_HIGH := 92.0     # taking someone from the top row of windows
+const BODY_CROUCH_LOW := 146.0     # and from the row below
+const BODY_ATTACK := 104.0
 const BODY_MIN_X := 110.0
 const BODY_MAX_X := 530.0
 const WALK_SPEED := 230.0          # top speed inside a burst; it stops and starts
 const CHARGE_SPEED := 360.0        # coming for you
-const STANCE := 94.0               # how far out the feet stand
+const STANCE_TALL := 60.0          # how far out the feet stand when upright
+const STANCE_LOW := 112.0          # and when crouched right down
 const STEP_TIME := 0.24
 const STEP_TRIGGER := 40.0
 const GRAB_AT := 0.35              # holds someone this long before letting go

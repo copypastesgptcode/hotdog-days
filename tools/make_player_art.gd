@@ -51,6 +51,7 @@ func _initialize() -> void:
 			strip.append(person(run_pose(i / 8.0, false)))
 		save_strip(strip, "res://art/resident_%d.png" % n)
 	save_strip([cart()], "res://art/cart.png")
+	save_strip([hotdog()], "res://art/hotdog.png")
 	var wheels: Array[Image] = []
 	for i in 4:
 		wheels.append(wheel(i))
@@ -236,6 +237,15 @@ func cart() -> Image:
 		box(Vector2(bottom + 1, -59), Vector2(6, 1), pal[1])
 		box(Vector2(bottom + 2, -58), Vector2(4, 1), pal[1])
 	return finish()
+
+
+func hotdog() -> Image:
+	begin(Vector2i(20, 12), Vector2(10, 6))
+	limb(Vector2(-5, 1), Vector2(5, 1), 3.2, 3.2, [Color("f0c184"), Color("cc9152"), Color("9b6538")])
+	limb(Vector2(-7, -1), Vector2(7, -1), 1.8, 1.8, [Color("b06a42"), Color("85462c"), Color("5f3022")])
+	for i in 6:
+		box(Vector2(-6 + i * 2, -2 + (i % 2)), Vector2(2, 1), MUSTARD[0])
+	return finish(false)
 
 
 func wheel(step: int) -> Image:

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dh8y2fnoqv16j"
-path="res://.godot/imported/machine_hull.png-ed6e704b4f298a77e171631f0b7adddf.ctex"
+uid="uid://dh0uf4ur8sgx4"
+path="res://.godot/imported/hotdog.png-15665e8074ce337efc8aa9c59b66a9c9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/machine_hull.png"
-dest_files=["res://.godot/imported/machine_hull.png-ed6e704b4f298a77e171631f0b7adddf.ctex"]
+source_file="res://art/hotdog.png"
+dest_files=["res://.godot/imported/hotdog.png-15665e8074ce337efc8aa9c59b66a9c9.ctex"]
 
 [params]
 

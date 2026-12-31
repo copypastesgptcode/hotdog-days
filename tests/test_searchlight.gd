@@ -64,8 +64,9 @@ func parked(x: float) -> Array:
 		if cart.down_for > 0.0:
 			down += 1
 	var lost: int = main.get_node("Thrower").lost
+	var dogs: int = main.get_node("Street").hotdogs.size()
 	main.free()
-	return [hits[0], down / 60.0, lost]
+	return [hits[0], down / 60.0, lost, dogs]
 
 
 ## Parks in the open, then reacts to being seen after a delay. True if the leg hit.
@@ -146,7 +147,8 @@ func _initialize() -> void:
 				var seen: Array = await parked(x)
 				check(seen[0] == 1, "spotted once per sweep in the open at %.0f" % x)
 				check(absf(seen[1] - T.DOWN_TIME) < 0.1, "on the ground for %.1f s" % seen[1])
-				check(seen[2] == 1, "being spotted costs a life")
+				check(seen[2] == 1, "being hit costs a life")
+				check(seen[3] == 7, "hotdogs spill and stay on the street")
 		"dodging":
 			check(not await dodge(0.25, "push_right", 320.0), "a quarter-second reaction dodges the leg")
 			check(not await dodge(0.25, "push_left", 320.0), "dodging works both ways")

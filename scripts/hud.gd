@@ -29,9 +29,17 @@ func _draw() -> void:
 		return
 	var left := ceili(game.time_left)
 	var urgent := left <= 10 and fmod(game.time_left, 1.0) > 0.75
+	# Dark panels keep the numbers readable when the creature stands behind them
+	var lost_width := Text.width("LOST %d" % game.lost(), 2)
+	for panel in [Rect2(294, 5, 54, 34), Rect2(6, 7, Text.width("SAVED %d" % game.saved(), 2) + 14, 24), Rect2(620 - lost_width, 7, lost_width + 14, 24)]:
+		draw_rect(panel, Color(0.1, 0.06, 0.1, 0.72))
 	Text.draw(self, str(left), Vector2(320, 10), 4 if urgent else 3, MUSTARD if left <= 10 else CREAM, 0.5)
 	if game.get_node("Searchlight").show_hint():
-		Text.draw(self, "HIDE IN AN ALLEY", Vector2(320, 343), 2, CREAM, 0.5)
+		for alley in T.ALLEYS:
+			var x: float = (alley.x + alley.y) / 2.0
+			var y := 236.0 + roundf(3.0 * sin(Time.get_ticks_msec() / 150.0))
+			Text.draw(self, "HIDE", Vector2(x, y), 2, CREAM, 0.5)
+			draw_colored_polygon(PackedVector2Array([Vector2(x - 7, y + 19), Vector2(x + 7, y + 19), Vector2(x, y + 27)]), CREAM)
 	Text.draw(self, "SAVED %d" % game.saved(), Vector2(12, 12), 2, CREAM)
 	Text.draw(self, "LOST %d" % game.lost(), Vector2(628, 12), 2, CREAM, 1.0)
 

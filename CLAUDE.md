@@ -15,6 +15,6 @@ Dave makes the decisions and gives feedback. Claude is the producer and does all
 ## Project rules
 
 - Built in Godot, for Windows.
-- Green is only for the searchlight and the eye. Red is only for blood.
+- Bright green is only for the searchlight and the eye. Red is only for blood.
 - All art and sound is made for this project. Nothing copied from other games.
 - Keep numbers that affect feel (speeds, gaps, timings) together in one place so they are quick to tune.
