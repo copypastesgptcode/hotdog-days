@@ -18,6 +18,7 @@ var pusher_x := -T.PUSHER_OFFSET
 var rolled := 0.0       # signed distance the cart has travelled
 var steps := 0.0        # distance the person has covered on foot
 var clock := 0.0
+var dip := 0.0          # how far the awning is pushed down by a catch
 
 
 func _ready() -> void:
@@ -26,6 +27,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	clock += delta
+	dip = move_toward(dip, 0.0, 30.0 * delta)
 	var push := Input.get_axis("push_left", "push_right")
 	if push == 0.0:
 		velocity = move_toward(velocity, 0.0, T.CART_BRAKE * delta)
@@ -48,6 +50,10 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+func awning_hit() -> void:
+	dip = 6.0
+
+
 func swapping_sides() -> bool:
 	return not is_equal_approx(pusher_x, -facing * T.PUSHER_OFFSET)
 
@@ -65,7 +71,9 @@ func person_frame() -> int:
 
 func _draw() -> void:
 	var rattle := -1.0 if absf(velocity) > 40.0 and posmod(rolled, 34.0) < 6.0 else 0.0
-	draw_texture(CART, Vector2(-46, -76 + rattle))
+	# The awning is the top 20 rows, drawn separately so it can give under a catch.
+	draw_texture_rect_region(CART, Rect2(-46, -56 + rattle, 92, 58), Rect2(0, 20, 92, 58))
+	draw_texture_rect_region(CART, Rect2(-46, -76 + rattle + roundf(dip), 92, 20), Rect2(0, 0, 92, 20))
 	var spoke := posmod(int(floorf(rolled / 1.8)), 4)
 	for x in [-17, 17]:
 		draw_texture_rect_region(WHEEL, Rect2(x - 11, -20, 22, 22), Rect2(spoke * 22, 0, 22, 22))

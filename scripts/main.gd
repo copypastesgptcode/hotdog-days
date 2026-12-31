@@ -18,9 +18,20 @@ func _bind(action: String, keys: Array) -> void:
 		InputMap.action_add_event(action, event)
 
 
+func _ready() -> void:
+	$Thrower.cart = $Cart
+	$Street.thrower = $Thrower
+	$Thrower.person_lost.connect($Street.splat)
+
+
+## Placeholder scenery until the real street is drawn.
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, 640, 360), Color("c9783c"))
-	draw_rect(Rect2(0, T.GROUND_Y, 640, 38), Color("33262a"))
-	draw_rect(Rect2(0, T.GROUND_Y, 640, 3), Color("54403f"))
-	for x in range(0, 640, 40):
-		draw_rect(Rect2(x, T.GROUND_Y + 18, 18, 2), Color("6b5248"))
+	for building in T.BUILDINGS:
+		draw_rect(Rect2(building.x, T.GROUND_Y - T.STOREY * 3.0, building.y - building.x, T.STOREY * 3.0), Color("5e3f3a"))
+		for storey in [1, 2]:
+			draw_rect(Rect2(building.x, T.GROUND_Y - T.STOREY * storey, building.y - building.x, 2), Color("4b3231"))
+	for window in $Thrower.windows():
+		draw_rect(Rect2(window - T.WINDOW_SIZE / 2.0, T.WINDOW_SIZE), Color("2c2029"))
+	draw_rect(Rect2(0, T.GROUND_Y, 640, 18), Color("6f5751"))
+	draw_rect(Rect2(0, T.GROUND_Y + 18, 640, 20), Color("33262a"))
