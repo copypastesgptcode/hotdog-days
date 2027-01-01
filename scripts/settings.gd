@@ -4,6 +4,7 @@ extends RefCounted
 static var path := "user://settings.cfg"
 static var full_screen := false
 static var volume := {Music = 10, Sound = 10}      # 0 to 10
+static var tune_unlocked := false                   # the secret: the jolly tune in normal play
 static var ready := false
 
 
@@ -15,6 +16,7 @@ static func prepare() -> void:
 	var file := ConfigFile.new()
 	if file.load(path) == OK:
 		full_screen = bool(file.get_value("screen", "full", false))
+		tune_unlocked = bool(file.get_value("secret", "tune", false))
 		for bus in volume:
 			volume[bus] = clampi(int(file.get_value("volume", bus, 10)), 0, 10)
 	for bus in volume:
@@ -49,6 +51,7 @@ static func apply_screen(window: Window) -> void:
 static func save() -> void:
 	var file := ConfigFile.new()
 	file.set_value("screen", "full", full_screen)
+	file.set_value("secret", "tune", tune_unlocked)
 	for bus in volume:
 		file.set_value("volume", bus, volume[bus])
 	file.save(path)

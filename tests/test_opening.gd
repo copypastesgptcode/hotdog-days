@@ -49,6 +49,7 @@ func ready_to_play() -> bool:
 
 
 func _initialize() -> void:
+	load("res://scripts/settings.gd").path = "user://no_settings.cfg"      # not the player's own
 	await launch()
 	var main := game()
 	check(main.opening != null, "launching shows the opening")

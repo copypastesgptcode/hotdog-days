@@ -41,9 +41,11 @@ func is_fresh() -> bool:
 
 
 func _initialize() -> void:
+	load("res://scripts/settings.gd").path = "user://no_settings.cfg"      # not the player's own
 	change_scene_to_file("res://main.tscn")
 	await frames(3)
 	await frames(60 * 30)
+	check(not load("res://scripts/settings.gd").tune_unlocked and not current_scene.get_node("Sound").music.playing, "a new player has no music in rounds")
 	check(absf(current_scene.time_left - 30.0) < 0.2, "timer reads 30 after 30 seconds")
 	await frames(60 * 30 + 5)
 	var thrower: Node2D = current_scene.get_node("Thrower")
@@ -64,12 +66,14 @@ func _initialize() -> void:
 	check(current_scene.get_node("HUD").show_result, "score is shown")
 	await frames(300)
 	check(thrower.saved + thrower.lost == total, "score does not change afterwards")
+	check(current_scene.get_node("Sound").dirge.playing, "the sad tune plays over the city")
 	click(Vector2(20, 20))
 	await frames(3)
 	check(not is_fresh(), "clicking elsewhere does nothing")
 	click(current_scene.get_node("HUD").BUTTON.get_center())
 	await frames(3)
 	check(is_fresh(), "restart button starts a clean round")
+	check(not current_scene.get_node("Sound").dirge.playing, "and the sad tune stops")
 	await frames(60 * 12)
 	press(KEY_R)
 	await frames(3)

@@ -23,7 +23,7 @@ Avoid the searchlight → the machine grabs someone → run and catch, or splat 
 - **Searchlight:** it shines from the machine's eye, so it moves with the machine. It only finds you. Wheeling the cart into an alley hides you.
 - **Spotted:** the machine rears up a leg and stabs where you are standing. Move fast and you can dodge it. If it hits, you are knocked down for nearly 3 seconds, hotdogs and mustard spill everywhere, and it flings two people you can't reach. You never die.
 - **Fairness:** early on, every person can be saved. Near the end, not everyone can.
-- **Round:** 60 seconds, then the ending, the saved and lost score, and restart. Restarting goes straight to a new round. Esc pauses anywhere: resume, restart, full screen, volumes, controls, exit. The menu lists keys only, no spoilers.
+- **Round:** 60 seconds, then the ending, the saved and lost score, and restart. Restarting goes straight to a new round. Esc pauses anywhere: resume, restart, full screen, volumes, controls, exit. The menu lists keys only, no spoilers. Secret: push the music 7 past full for the tune in rounds, 7 past empty to stop it.
 
 ## Opening (short, plays once per launch)
 
@@ -31,7 +31,7 @@ It pretends to be "Hotdog Days", a gentle hotdog-selling game: bouncy title, jol
 
 ## Ending
 
-The machine sounds its call, loses interest in you and walks off. The view climbs through smoke, and pulls back over a whole city being invaded: dozens of machines, some gigantic, fires, landings, helicopters fighting back. Your street is one highlighted tile, with the score in a strategy-game panel. It hints at a much bigger game. It is a picture, not a playable mode.
+The machine sounds its call, loses interest in you and walks off. The view climbs through smoke, and pulls back over a whole city being invaded: dozens of machines, some gigantic, fires, landings, helicopters fighting back. Your street is one highlighted tile, with the score in a strategy-game panel. The opening tune returns, slow and in a minor key. It hints at a much bigger game. It is a picture, not a playable mode.
 
 ## Look
 

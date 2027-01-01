@@ -13,6 +13,7 @@ func check(ok: bool, what: String) -> void:
 
 
 func _initialize() -> void:
+	load("res://scripts/settings.gd").path = "user://no_settings.cfg"      # not the player's own
 	await process_frame
 	var main: Node = load("res://main.tscn").instantiate()
 	root.add_child(main)

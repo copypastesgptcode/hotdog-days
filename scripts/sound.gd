@@ -21,6 +21,7 @@ var wind := AudioStreamPlayer.new()
 var wheels := AudioStreamPlayer.new()
 var birds := AudioStreamPlayer.new()
 var music := AudioStreamPlayer.new()
+var dirge := AudioStreamPlayer.new()
 var calm := 0.0          # 1 on a sunny afternoon: birds instead of wind
 var hush := 0.0          # the street goes quiet for a moment after someone dies
 var last_frame := -1
@@ -34,6 +35,7 @@ var waiting: Array[Dictionary] = []   # barks still to come: time left, who (-1 
 
 func _ready() -> void:
 	Settings.prepare()
+	dirge.process_mode = PROCESS_MODE_ALWAYS
 	music.process_mode = PROCESS_MODE_ALWAYS      # plays on behind the pause menu
 	if AudioServer.get_bus_effect_count(0) == 0:
 		AudioServer.add_bus_effect(0, AudioEffectHardLimiter.new())
@@ -59,14 +61,18 @@ func _loop(player: AudioStreamPlayer, key: String, volume: float) -> void:
 	stream.loop_end = int(stream.get_length() * stream.mix_rate)
 	player.stream = stream
 	player.volume_db = volume
-	player.bus = "Music" if player == music else "Sound"
+	player.bus = "Music" if player in [music, dirge] else "Sound"
 	add_child(player)
 	player.play()
 
 
 ## The jolly tune. It fades away with the light, and is gone by dusk.
 func start_tune() -> void:
-	_loop(music, "tune", -13.0)
+	if music.stream == null:
+		_loop(music, "tune", -13.0)
+	else:
+		music.volume_db = -13.0
+		music.play()
 
 
 func fade_tune(amount: float) -> void:
@@ -77,6 +83,18 @@ func fade_tune(amount: float) -> void:
 
 func stop_tune() -> void:
 	music.stop()
+
+
+## The same song, slow and in the minor, over the city.
+func start_dirge() -> void:
+	_loop(dirge, "dirge", -12.0)
+
+
+func wind_down_tune() -> void:
+	if music.playing:
+		var tween := create_tween()
+		tween.tween_property(music, "volume_db", -60.0, 1.5)
+		tween.tween_callback(stop_tune)
 
 
 func _exit_tree() -> void:

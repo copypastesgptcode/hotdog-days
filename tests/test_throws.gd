@@ -42,6 +42,7 @@ func one_throw(offset: float) -> Array:
 
 
 func _initialize() -> void:
+	load("res://scripts/settings.gd").path = "user://no_settings.cfg"      # not the player's own
 	await process_frame
 	var hit: Array = await one_throw(0.0)
 	check(hit[0] == 1 and hit[1] == 0 and hit[2] == 0, "cart underneath: saved, no splat")

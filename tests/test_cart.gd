@@ -25,6 +25,7 @@ func key(code: Key, down: bool) -> void:
 
 
 func _initialize() -> void:
+	load("res://scripts/settings.gd").path = "user://no_settings.cfg"      # not the player's own
 	var main: Node = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	main.get_node("Searchlight").sweeps.clear()

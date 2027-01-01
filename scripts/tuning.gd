@@ -53,6 +53,7 @@ const END_CALL := 0.8
 const END_RISE := 2.4          # the view starts to climb
 const END_SMOKE := 4.6         # hidden by smoke: the street is swapped for the city
 const END_WIDE := 9.6          # the whole city is in view
+const END_TUNE := 8.7          # the sad version of the tune begins, after the last answer
 const END_ANSWERS := [3.0, 5.4, 6.3, 7.0, 8.2]
 
 # Searchlight. Quiet sweeps have nobody landing during them; later ones overlap throws.

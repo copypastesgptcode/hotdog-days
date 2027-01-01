@@ -47,6 +47,7 @@ One at a time, in order. Each ends with something to play or look at. If time ru
 
 - [x] Export the Windows build, check it runs, zip it
 - [x] Full screen, pause menu with volumes and exit, no skipping, tune fades with the sunset
+- [x] Secret: the tune in rounds (off by default). Slow minor version over the city, always
 
 ## Later (ideas that came up during the build)
 

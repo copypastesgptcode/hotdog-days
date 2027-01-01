@@ -343,6 +343,46 @@ def tune():
     return digitise(np.tanh(1.1 * out), 22050, 6)
 
 
+def dirge():
+    """The same tune over the ruined city: slow, in the minor, with the band gone home."""
+    half = 60 / 72 / 2
+    bars = [line.split() for line in TUNE.strip().splitlines()]
+    out = np.zeros(int(round(len(bars) * 8 * half * SR)))
+    names = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+    hz = lambda m: 440 * 2 ** ((m - 3 - 69) / 12)      # the whole thing sits a little lower
+    pulse = lambda duty: [np.sin(np.pi * n * duty) / n for n in range(1, 24)]
+
+    def put(at, x, gain):      # anything past the end rings on into the start of the loop
+        i = int(at * half * SR)
+        np.add.at(out, np.arange(i, i + len(x)) % len(out), x * gain)
+
+    def blip(m, sec, duty, decay, wobble=0.0):
+        f = hz(m) * (1 + wobble * np.sin(2 * np.pi * 4.2 * t(sec)) * np.clip(t(sec) * 2 - 0.5, 0, 1))
+        return fade(tone(np.broadcast_to(f, t(sec).shape), pulse(duty)) * np.exp(-decay * t(sec)), 0.012, 0.06)
+
+    for b, (chord, *notes) in enumerate(bars):
+        # Major to minor: E, A and B come down a step. B stays up where G pulls back home.
+        flat = (4, 9) if b in (7, 13) else (4, 9, 11)
+        minor = lambda m: m - (m % 12 in flat)
+        for k, n in enumerate(notes):
+            at = b * 8 + k
+            if n not in "-.":
+                hold = 1
+                while k + hold < 8 and notes[k + hold] == "-":
+                    hold += 1
+                put(at, blip(minor(names[n[0]] + 12 * int(n[1]) + 12), hold * half + 0.12, 0.25, 1.0, 0.009), 0.4)
+            root, *upper = [minor(m) for m in CHORDS[chord]]
+            put(at, blip(upper[k % 3], half * 0.9, 0.125, 3.5), 0.13)
+            if k % 4 == 0:
+                s = half * 3.9
+                low = 2 * np.abs(2 * ((hz(root + (7 if k else 0)) * t(s)) % 1) - 1) - 1
+                put(at, fade(low * np.exp(-0.5 * t(s)), 0.02, 0.2), 0.45)
+            if k in (0, 1):      # a slow heartbeat
+                put(at, fade(np.sin(2 * np.pi * np.cumsum(curve([(0, 110), (0.08, 52), (0.3, 40)], 0.3)) / SR) * np.exp(-11 * t(0.3))), 0.55 if k == 0 else 0.35)
+    wet = sum(np.roll(out, int(n * 1.5 * half * SR)) * 0.34 ** n for n in (1, 2, 3))
+    return digitise(np.tanh(0.9 * (out + wet)), 22050, 6)
+
+
 def wheels():
     s = 1.0
     x = circular(s, 120, 900)
@@ -372,6 +412,7 @@ SOUNDS = {
     "ding": (lambda: ding(), 0.5),
     "birds": (lambda: birds(), 0.5),
     "tune": (lambda: tune(), 0.6),
+    "dirge": (lambda: dirge(), 0.6),
     "wheels": (lambda: wheels(), 0.45),
 }
 

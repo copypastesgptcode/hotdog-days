@@ -48,6 +48,8 @@ func _physics_process(delta: float) -> void:
 	for n in T.END_ANSWERS.size():
 		if was < T.END_ANSWERS[n] and clock >= T.END_ANSWERS[n]:
 			sound.play("call_far", [120.0, 560.0, 260.0, 420.0, 40.0][n])
+	if was < T.END_TUNE and clock >= T.END_TUNE:
+		sound.start_dirge()
 	var climb := clampf(inverse_lerp(T.END_RISE, T.END_SMOKE, clock), 0.0, 1.0)
 	camera.position.y = roundf(180.0 - 520.0 * climb * climb)
 	if clock >= T.END_SMOKE and not city.visible:

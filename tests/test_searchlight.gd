@@ -145,6 +145,7 @@ func play(habit: String) -> Dictionary:
 
 
 func _initialize() -> void:
+	load("res://scripts/settings.gd").path = "user://no_settings.cfg"      # not the player's own
 	await process_frame
 	var part: String = OS.get_cmdline_user_args()[0]
 	match part:

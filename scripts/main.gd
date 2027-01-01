@@ -5,6 +5,7 @@ const STREET := preload("res://art/street.png")
 const Opening := preload("res://scripts/opening.gd")
 const Ending := preload("res://scripts/ending.gd")
 const Menu := preload("res://scripts/menu.gd")
+const Settings := preload("res://scripts/settings.gd")
 const WINDOWS := preload("res://art/windows.png")
 
 var with_opening := false
@@ -71,6 +72,18 @@ func _ready() -> void:
 	add_child(menu)
 	if with_opening:
 		_start_opening()
+	else:
+		update_tune()
+
+
+## The secret soundtrack. Only in a round: the opening and ending keep their own sound.
+func update_tune() -> void:
+	if opening or time_left <= 0.0:
+		return
+	if not Settings.tune_unlocked:
+		$Sound.stop_tune()
+	elif not $Sound.music.playing:
+		$Sound.start_tune()
 
 
 ## The game waits, hidden and still, until the opening hands over.
@@ -82,7 +95,8 @@ func _start_opening() -> void:
 	_hold(true)
 	opening.finished.connect(func() -> void:
 		opening = null
-		_hold(false))
+		_hold(false)
+		update_tune())
 	add_child(opening)
 	move_child(opening, 0)
 
@@ -130,6 +144,7 @@ func _start_ending() -> void:
 	for part in ["Cart", "Machine", "Sound"]:
 		ending.set(part.to_lower(), get_node(part))
 	add_child(ending)
+	$Sound.wind_down_tune()
 	$HUD.visible = false
 
 

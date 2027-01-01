@@ -7,6 +7,8 @@ signal exit_pressed
 const Settings := preload("res://scripts/settings.gd")
 const Text := preload("res://scripts/pixel_text.gd")
 const DING := preload("res://sounds/ding.wav")
+const HOTDOG := preload("res://art/hotdog.png")
+const SECRET := 7          # presses past the end of the music bar
 const CREAM := Color("fbf1d9")
 const MUSTARD := Color("e8b84e")
 const PANEL := Rect2(160, 48, 320, 264)
@@ -17,6 +19,7 @@ const BAR_X := 346.0      # volume bars: ten blocks of 10 pixels
 var game: Node2D
 var open := false
 var row := 0
+var pushes := 0           # past the end of the music bar: + full, - empty
 var page := Node2D.new()
 var preview := AudioStreamPlayer.new()
 
@@ -42,6 +45,7 @@ func rows() -> Array:
 func show_menu(on: bool) -> void:
 	open = on
 	row = 0
+	pushes = 0
 	page.visible = on
 	get_tree().paused = on
 	page.queue_redraw()
@@ -73,6 +77,8 @@ func _input(event: InputEvent) -> void:
 
 func _key(key: int, echo: bool) -> void:
 	var count := rows().size()
+	if not echo:
+		_secret(key)
 	match key:
 		KEY_UP, KEY_W:
 			row = posmod(row - 1, count)
@@ -85,6 +91,28 @@ func _key(key: int, echo: bool) -> void:
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 			if not echo:
 				_choose()
+	page.queue_redraw()
+
+
+## Push the music past full 7 times and the jolly tune plays in rounds too.
+## Push it past empty 7 times to put that away. Holding the key does not count.
+func _secret(key: int) -> void:
+	var way := int(key in [KEY_RIGHT, KEY_D]) - int(key in [KEY_LEFT, KEY_A])
+	if way == 0 or rows()[row] != "MUSIC" or Settings.volume.Music != (10 if way > 0 else 0):
+		pushes = 0
+		return
+	pushes = pushes + way if pushes * way > 0 else way
+	if absi(pushes) == SECRET and Settings.tune_unlocked != (way > 0):
+		Settings.tune_unlocked = way > 0
+		Settings.save()
+		game.update_tune()
+		_secret_chime.call_deferred()
+
+
+func _secret_chime() -> void:
+	preview.bus = "Sound"
+	preview.pitch_scale = 1.5 if Settings.tune_unlocked else 0.6
+	preview.play()
 	page.queue_redraw()
 
 
@@ -130,8 +158,10 @@ func _set_volume(name: String, level: int) -> void:
 	Settings.set_volume(bus, level)
 	page.queue_redraw()
 	# Something to judge it by, unless the tune is already playing
-	if bus == "Sound" or not game.get_node("Sound").music.playing:
+	var sound := game.get_node("Sound")
+	if bus == "Sound" or not (sound.music.playing or sound.dirge.playing):
 		preview.bus = bus
+		preview.pitch_scale = 1.0
 		preview.play()
 
 
@@ -154,6 +184,8 @@ func _draw_page() -> void:
 			page.draw_rect(Rect2(PANEL.position.x + 8, y - 4, PANEL.size.x - 16, ROW - 1), Color(1.0, 0.85, 0.5, 0.12))
 			page.draw_colored_polygon(PackedVector2Array([Vector2(174, y + 1), Vector2(182, y + 7), Vector2(174, y + 13)]), MUSTARD)
 		Text.draw(page, list[i], Vector2(190, y), 2, color)
+		if list[i] == "MUSIC" and Settings.tune_unlocked:
+			page.draw_texture(HOTDOG, Vector2(266, y + 1))
 		if list[i] == "FULL SCREEN":
 			Text.draw(page, "ON" if Settings.full_screen else "OFF", Vector2(BAR_X, y), 2, color)
 		elif list[i] in ["MUSIC", "SOUND"]:

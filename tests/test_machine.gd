@@ -13,6 +13,7 @@ func check(ok: bool, what: String) -> void:
 
 
 func _initialize() -> void:
+	load("res://scripts/settings.gd").path = "user://no_settings.cfg"      # not the player's own
 	await process_frame
 	var worst_stretch := 0.0
 	var airborne := 0
