@@ -1,5 +1,5 @@
 extends SceneTree
-## Walks through the opening, skips it, and restarts, checking that a normal
+## Walks through the opening, tries to skip it, and restarts, checking that a normal
 ## round always follows. Run: godot --headless --fixed-fps 60 --path . -s tests/test_opening.gd
 
 const T := preload("res://scripts/tuning.gd")
@@ -57,6 +57,9 @@ func _initialize() -> void:
 	Input.action_press("push_right")
 	var last := 0.0
 	var dims := true
+	var fades := true
+	var halfway := false
+	var loud := 0.0
 	var walk := 0.0
 	var opening: Node = main.opening
 	var sound: Node = main.get_node("Sound")
@@ -76,8 +79,13 @@ func _initialize() -> void:
 		await physics_frame
 		walk += 1.0 / 60.0
 		dims = dims and opening.sunset >= last
+		fades = fades and sound.music.volume_db <= loud and sound.music.pitch_scale == 1.0
+		loud = sound.music.volume_db
+		if opening.sunset > 0.4 and opening.sunset < 0.6:
+			halfway = halfway or (sound.music.playing and loud < -15.0 and loud > -23.0)
 		last = opening.sunset
 	check(dims and last == 1.0, "the sun goes down as you walk")
+	check(fades and halfway and not sound.music.playing, "the tune fades with the sun, never slows, and is gone by dusk")
 	check(walk > 8.0 and walk < 20.0, "the walk takes %.1f seconds" % walk)
 	Input.action_release("push_right")
 	await frames(300)
@@ -99,8 +107,8 @@ func _initialize() -> void:
 	press(KEY_R)
 	await frames(3)
 	check(ready_to_play(), "restarting goes straight to a round")
-	# Skip at different moments
-	for at in [0.0, 5.0, 14.5, 19.0, 21.5, 24.0]:
+	# No key gets you out of it early
+	for at in [0.0, 5.0, 14.5, 19.0]:
 		await launch()
 		Input.action_press("push_right")
 		for i in int(at * 60.0):
@@ -108,9 +116,11 @@ func _initialize() -> void:
 			if game().opening.can_sell():
 				press(KEY_SPACE)
 		Input.action_release("push_right")
-		press(KEY_ESCAPE)
-		await frames(2)
-		check(ready_to_play(), "skipping after %.1f seconds goes to a round" % at)
+		var before: Node = game().opening
+		for key in [KEY_ENTER, KEY_KP_ENTER, KEY_R, KEY_BACKSPACE, KEY_TAB]:
+			press(key)
+		await frames(3)
+		check(before != null and is_instance_valid(before) and game().opening == before, "nothing skips the opening after %.1f seconds" % at)
 	await launch()
 	Input.action_press("push_left")
 	await frames(120)

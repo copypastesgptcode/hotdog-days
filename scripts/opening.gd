@@ -108,10 +108,7 @@ func finish() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
-	if event.physical_keycode == KEY_ESCAPE:
-		get_viewport().set_input_as_handled()
-		finish()
-	elif event.physical_keycode == KEY_SPACE and can_sell():
+	if event.physical_keycode == KEY_SPACE and can_sell():
 		if scene_time < 0.0:
 			regular = Regular.SERVED
 			regular_time = 0.0
@@ -143,7 +140,7 @@ func _physics_process(delta: float) -> void:
 	sound.calm = 1.0 - smoothstep(0.45, 1.0, sunset)
 	ash.modulate.a = smoothstep(0.7, 1.0, sunset)
 	scenery.self_modulate = Color.WHITE.lerp(Color(1.5, 1.4, 1.25), 1.0 - sunset)
-	sound.sour_tune(sunset)
+	sound.fade_tune(sunset)
 	_serve_regular(delta)
 	if scene_time < 0.0:
 		# Rolls to a stop on its mark by itself
@@ -206,7 +203,6 @@ func _play(delta: float) -> void:
 	if now.call(T.BODY_LANDS):
 		street.splat(BODY_X)
 		sound.play("splat", BODY_X)
-		sound.stop_tune()
 		sound.hush = 1.2
 		shake = 3.0
 	if scene_time > T.CALL_AT + 0.35:
@@ -398,7 +394,7 @@ func _draw_words() -> void:
 	elif cart.can_push and scene_time < 0.0 and fade > 0.0 and (walked < 60.0 or idle > 3.0):
 		_draw_keys(Vector2(320, 84))
 	if scene_time < T.PULL_BACK_FROM:
-		Text.draw(words, "ESC TO SKIP", Vector2(628, 345), 1, Color(CREAM, 0.8), 1.0)
+		Text.draw(words, "ESC MENU", Vector2(12, 345), 1, Color(CREAM, 0.8))
 
 
 ## Big bouncy letters, which hop off the top once you set out.

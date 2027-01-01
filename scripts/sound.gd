@@ -3,6 +3,7 @@ extends Node2D
 ## happen, left to right.
 
 const T := preload("res://scripts/tuning.gd")
+const Settings := preload("res://scripts/settings.gd")
 const VOICES := 20
 const BARK_REST := 4.0    # at least this long between barks over the dead
 
@@ -32,6 +33,8 @@ var waiting: Array[Dictionary] = []   # barks still to come: time left, who (-1 
 
 
 func _ready() -> void:
+	Settings.prepare()
+	music.process_mode = PROCESS_MODE_ALWAYS      # plays on behind the pause menu
 	if AudioServer.get_bus_effect_count(0) == 0:
 		AudioServer.add_bus_effect(0, AudioEffectHardLimiter.new())
 	for key in MIX:
@@ -41,6 +44,7 @@ func _ready() -> void:
 		voice.max_distance = 4000.0
 		voice.attenuation = 0.2
 		voice.panning_strength = 0.8
+		voice.bus = "Sound"
 		add_child(voice)
 		voices.append(voice)
 	_loop(wind, "wind", -15.0)
@@ -55,18 +59,20 @@ func _loop(player: AudioStreamPlayer, key: String, volume: float) -> void:
 	stream.loop_end = int(stream.get_length() * stream.mix_rate)
 	player.stream = stream
 	player.volume_db = volume
+	player.bus = "Music" if player == music else "Sound"
 	add_child(player)
 	player.play()
 
 
-## The jolly tune. It sours as the light goes, from 0 to 1.
+## The jolly tune. It fades away with the light, and is gone by dusk.
 func start_tune() -> void:
 	_loop(music, "tune", -13.0)
 
 
-func sour_tune(amount: float) -> void:
-	music.pitch_scale = lerpf(1.0, 0.72, amount * amount)
-	music.volume_db = lerpf(-13.0, -20.0, amount)
+func fade_tune(amount: float) -> void:
+	music.volume_db = -13.0 + linear_to_db(maxf(1.0 - amount, 0.0001))
+	if amount >= 1.0:
+		stop_tune()
 
 
 func stop_tune() -> void:

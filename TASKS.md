@@ -31,7 +31,7 @@ One at a time, in order. Each ends with something to play or look at. If time ru
 
 ## 4. Opening and ending
 
-- [x] Opening: sunny walk into town, sunset, hotdog sale, pull-back, skippable
+- [x] Opening: sunny walk into town, sunset, hotdog sale, pull-back
 - [x] Ending: pull back from the street to the whole invaded city, score (includes the city ending from section 5)
 
 **Checkpoint: this is the complete game.** Export a test build here, before any extras.
@@ -46,6 +46,7 @@ One at a time, in order. Each ends with something to play or look at. If time ru
 ## 6. Finish
 
 - [x] Export the Windows build, check it runs, zip it
+- [x] Full screen, pause menu with volumes and exit, no skipping, tune fades with the sunset
 
 ## Later (ideas that came up during the build)
 

@@ -2,12 +2,14 @@ extends Node2D
 ## Timer, running score, and the result with its restart button.
 
 signal restart_pressed
+signal exit_pressed
 
 const T := preload("res://scripts/tuning.gd")
 const Text := preload("res://scripts/pixel_text.gd")
 const CREAM := Color("fbf1d9")
 const MUSTARD := Color("e8b84e")
-const BUTTON := Rect2(364, 311, 140, 24)
+const BUTTON := Rect2(316, 311, 108, 24)
+const EXIT := Rect2(438, 311, 70, 24)
 
 var game: Node2D
 var show_result := false
@@ -21,6 +23,8 @@ func _input(event: InputEvent) -> void:
 	if show_result and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if BUTTON.has_point(make_input_local(event).position):
 			restart_pressed.emit()
+		elif EXIT.has_point(make_input_local(event).position):
+			exit_pressed.emit()
 
 
 func _draw() -> void:
@@ -52,8 +56,10 @@ func _draw_result() -> void:
 	Text.draw(self, "%d" % game.saved(), Vector2(140, 322), 3, CREAM)
 	Text.draw(self, "LOST", Vector2(238, 311), 1, CREAM)
 	Text.draw(self, "%d" % game.lost(), Vector2(238, 322), 3, CREAM)
-	var hover := BUTTON.has_point(get_local_mouse_position())
-	draw_rect(BUTTON.grow(2), Color("1b131d"))
-	draw_rect(BUTTON, MUSTARD if hover else Color("c8922f"))
-	Text.draw(self, "RESTART", BUTTON.position + Vector2(70, 5), 2, CREAM, 0.5)
-	Text.draw(self, "OR PRESS R", BUTTON.position + Vector2(70, 28), 1, CREAM, 0.5)
+	for button in [[BUTTON, "RESTART", "OR PRESS R"], [EXIT, "EXIT", "ESC MENU"]]:
+		var box: Rect2 = button[0]
+		var middle := box.position + Vector2(box.size.x / 2.0, 0)
+		draw_rect(box.grow(2), Color("1b131d"))
+		draw_rect(box, MUSTARD if box.has_point(get_local_mouse_position()) else Color("c8922f"))
+		Text.draw(self, button[1], middle + Vector2(0, 5), 2, CREAM, 0.5)
+		Text.draw(self, button[2], middle + Vector2(0, 28), 1, CREAM, 0.5)

@@ -38,11 +38,6 @@ func _ready() -> void:
 	sound.hush = 1.0
 
 
-## Jump to the end, for people who have seen it.
-func skip() -> void:
-	clock = maxf(clock, T.RESULT_DELAY)
-
-
 func _physics_process(delta: float) -> void:
 	var was := clock
 	clock += delta
@@ -85,8 +80,6 @@ func _draw_smoke() -> void:
 				smoke.draw_circle((at + Vector2(cos(a), sin(a)) * r * 0.8).round(), roundf(r * 0.36), tone.lightened(0.035 * (k % 3)))
 		if solid > 0.0:
 			smoke.draw_rect(Rect2(0, 0, 640, 360), Color(SMOKE[1], solid))
-	if clock < T.RESULT_DELAY:
-		Text.draw(smoke, "ESC TO SKIP", Vector2(628, 345), 1, Color(CREAM, 0.8), 1.0)
 
 
 func _draw_tags() -> void:

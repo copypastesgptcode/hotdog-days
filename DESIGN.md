@@ -14,7 +14,7 @@ Avoid the searchlight → the machine grabs someone → run and catch, or splat 
 
 ## Rules
 
-- **Controls:** left and right only. One key to skip the opening, one to restart.
+- **Controls:** left and right only. Space sells, R restarts, Esc pauses. Nothing can be skipped.
 - **View:** the whole street fits on one screen. The camera moves only in the opening and the ending.
 - **Throws:** the machine crouches to window height, knees rising above its body, and pulls someone out. The crouch is the warning that a throw is coming. A shadow on the ground shows where the person will land.
 - **The cart:** you are the hotdog vendor. You push your cart, and its awning is the catcher. It has some weight: a moment to get rolling, a short roll to stop.
@@ -23,15 +23,15 @@ Avoid the searchlight → the machine grabs someone → run and catch, or splat 
 - **Searchlight:** it shines from the machine's eye, so it moves with the machine. It only finds you. Wheeling the cart into an alley hides you.
 - **Spotted:** the machine rears up a leg and stabs where you are standing. Move fast and you can dodge it. If it hits, you are knocked down for nearly 3 seconds, hotdogs and mustard spill everywhere, and it flings two people you can't reach. You never die.
 - **Fairness:** early on, every person can be saved. Near the end, not everyone can.
-- **Round:** 60 seconds, then the ending, the saved and lost score, and restart. Restarting skips the opening.
+- **Round:** 60 seconds, then the ending, the saved and lost score, and restart. Restarting goes straight to a new round. Esc pauses anywhere: resume, restart, full screen, volumes, controls, exit. The menu lists keys only, no spoilers.
 
-## Opening (short, skippable)
+## Opening (short, plays once per launch)
 
-It pretends to be "Hotdog Days", a gentle hotdog-selling game: bouncy title, jolly chiptune, sunny afternoon, a $0 counter. Space sells a hotdog to the first customer. You walk the cart into town, and the sun sets and the tune sours as you go → you sell another → a body hits the pavement and the music cuts dead → whale-call pulses → three legs slam down → pull back to reveal the machine → play begins on the same spot.
+It pretends to be "Hotdog Days", a gentle hotdog-selling game: bouncy title, jolly chiptune, sunny afternoon, a $0 counter. Space sells a hotdog to the first customer. You walk the cart into town, and the sun sets and the tune fades out as you go → you sell another → a body hits the pavement → whale-call pulses → three legs slam down → pull back to reveal the machine → play begins on the same spot.
 
 ## Ending
 
-The machine sounds its call, loses interest in you and walks off. The view climbs through smoke, and pulls back over a whole city being invaded: dozens of machines, some gigantic, fires, landings, helicopters fighting back. Your street is one highlighted tile, with the score in a strategy-game panel. It hints at a much bigger game. It is a picture, not a playable mode. Skippable.
+The machine sounds its call, loses interest in you and walks off. The view climbs through smoke, and pulls back over a whole city being invaded: dozens of machines, some gigantic, fires, landings, helicopters fighting back. Your street is one highlighted tile, with the score in a strategy-game panel. It hints at a much bigger game. It is a picture, not a playable mode.
 
 ## Look
 
